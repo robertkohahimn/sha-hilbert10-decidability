@@ -1,0 +1,2258 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathrsfs}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+% Safe AMS Cyrillic Sha without requiring OT2/langcyrillic
+\DeclareFontFamily{U}{shacyr}{}
+\DeclareFontShape{U}{shacyr}{m}{n}{<->wncyr10}{}
+\DeclareFontShape{U}{shacyr}{bx}{n}{<->wncyb10}{}
+\DeclareSymbolFont{shasymbols}{U}{shacyr}{m}{n}
+\SetSymbolFont{shasymbols}{bold}{U}{shacyr}{bx}{n}
+\DeclareMathSymbol{\Sha}{\mathord}{shasymbols}{"58}
+
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\AAk}{\mathbb{A}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\Br}{\operatorname{Br}}
+\newcommand{\Sel}{\operatorname{Sel}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Jac}{\operatorname{Jac}}
+\newcommand{\Alb}{\operatorname{Alb}}
+\newcommand{\Kum}{\operatorname{Kum}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\Sp}{\operatorname{Sp}}
+\newcommand{\inv}{\operatorname{inv}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\cork}{\operatorname{corank}}
+\newcommand{\Reg}{\operatorname{Reg}}
+\newcommand{\Cor}{\operatorname{Cor}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Cl}{\operatorname{Cl}}
+\newcommand{\Trd}{\operatorname{Trd}}
+\newcommand{\Nrd}{\operatorname{Nrd}}
+\newcommand{\AGM}{\operatorname{AGM}}
+\newcommand{\hhat}{\widehat{h}}
+\newcommand{\fab}{\mathrm{f\text{-}ab}}
+\newcommand{\Az}{\mathrm{Az}}
+
+\title[Decidability for Abelian Torsors, Kummer Surfaces, and $\Sha$]{%
+  Decidability of Rational Points on Abelian Torsors and Kummer Surfaces,
+  and Terminating Algorithms for Mordell--Weil and Tate--Shafarevich Groups}
+
+\author{Minh Khoa Pham}
+\address{Independent researcher}
+\date{December 20, 2026}
+
+\subjclass[2020]{Primary 11G35, 11U05; Secondary 11G10, 11G05, 14G05, 14F22, 14J28}
+\keywords{Tate--Shafarevich group, Brauer--Manin obstruction, decidability,
+  abelian torsors, Mordell--Weil group, Selmer groups, Kummer K3 surfaces,
+  Hilbert's tenth problem}
+
+\begin{document}
+
+\begin{abstract}
+We establish a self-contained suite of decidability, algorithmic, and
+arithmetic-geometric consequences of the finiteness of Tate--Shafarevich groups
+of abelian varieties over number fields (and, for full Tate--Shafarevich group
+computation in low rank, the exact rank-$0,1$ Birch and Swinnerton-Dyer
+formula). Every theorem is proved transparently under these explicit arithmetic
+hypotheses and becomes unconditional upon invoking the December~2026 preprints
+of OpenAI on finiteness of $\Sha$ and the Birch and Swinnerton-Dyer rank
+conjecture, together with their October~2026 preprint on the exact low-rank
+formula.
+
+First, we construct a terminating decision procedure that decides
+$T(k) \neq \emptyset$ for every torsor $T$ under an abelian variety over every
+number field $k$ directly from homogeneous defining equations of
+$T \subset \PP^N_k$ alone---without taking the underlying abelian variety $A$,
+its group law, its dual $A^\vee$, or $\Pic(T_{\bar k})$ as input---by
+dovetailing rational-point search against effective Zariski-local Azumaya
+Brauer--Manin enumeration. Second, for every abelian variety $A/k$ (given by
+projective equations and an explicit group law) over every number field $k$ and
+every prime $\ell$, we construct a universal, $L$-function-free terminating
+algorithm computing $\rk A(k)$, $A(k)_{\mathrm{tors}}$, a $\ZZ$-basis of
+$A(k)/A(k)_{\mathrm{tors}}$, and the exact finite abelian group
+$\Sha(A/k)[\ell^\infty]$, strictly extending the analytic elliptic-curve
+algorithm over $\QQ$ to all dimensions and all number fields. Third, for every
+elliptic curve $E/\QQ$ of rank $r \in \{0, 1\}$ we obtain a terminating
+algorithm computing the complete finite abelian group $\Sha(E/\QQ)$, whereas
+for general abelian varieties $A/k$ (and elliptic curves over $\QQ$ of rank
+$r \ge 2$) we prove that computing the complete group $\Sha(A/k)$ is
+Turing-equivalent to computing an upper bound on
+$\max\{\ell : \Sha(A/k)[\ell] \neq 0\}$. Fourth, we record the exact scope of
+consequences for Kummer K3 surfaces (obtaining both Brauer--Manin exactness and
+decidability of $X(k) \neq \emptyset$ in the Skorobogatov--Swinnerton-Dyer,
+Harpaz--Skorobogatov, and Harpaz families), zero-cycles of degree~$1$ on all
+smooth projective curves and rationally connected fibrations over curves of
+arbitrary genus, and Stoll's equality between the Mordell--Weil sieve, finite
+abelian descent, and the Brauer--Manin locus for higher-genus curves, while
+explicitly delineating why both rational points and zero-cycles of degree~$1$
+on general elliptic K3 surfaces (as well as rational points on diagonal quartic
+surfaces) remain open. The logical and algebraic backbones are accompanied by a
+pure standard-library Python verification suite (1,025 checks across Selmer's
+cubic, the Lind--Reichardt curve, 828 Kummer-tower configurations, and
+certified rational BSD enclosures for \texttt{571a1} and \texttt{681b1}) and a
+standalone core Lean~4.33.1 formalization (17 audited theorems, zero
+\texttt{sorry}, standard axioms only).
+\end{abstract}
+
+\maketitle
+\tableofcontents
+
+% ============================================================================
+\section{Introduction and Main Results}\label{sec:intro}
+% ============================================================================
+
+\subsection{Background and Arithmetic Hypotheses}
+A foundational theme of Diophantine geometry is the tension between
+undecidability for arbitrary polynomial equations and decidability for
+geometrically structured classes of varieties. Matiyasevich's solution of
+Hilbert's Tenth Problem shows that no algorithm can decide the existence of
+$\ZZ$-solutions to arbitrary polynomial equations, and the corresponding
+question over $\QQ$ remains one of the deepest open problems in mathematical
+logic and number theory~\cite{Poonen2008}. By contrast, Manin~\cite{Manin1971}
+and Poonen~\cite{Poonen2006} observed that whenever the Brauer--Manin
+obstruction is the only obstruction to the Hasse principle for a class of
+smooth projective varieties, a two-sided search can decide the existence of
+rational points---provided that local solubility, Brauer classes, and local
+Hasse invariants are all genuinely computable without hidden non-effective
+steps.
+
+For torsors under abelian varieties over number fields, the exactness of the
+Brauer--Manin obstruction is governed by the finiteness of the
+Tate--Shafarevich group $\Sha(A/k)$. Throughout this paper we isolate the exact
+arithmetic inputs as two explicit hypotheses so that every reduction has
+permanent standalone value.
+
+\begin{hypothesis}[Finiteness of $\Sha$]\label{hyp:F}
+For every number field $k$ and every abelian variety $A$ over $k$, the
+Tate--Shafarevich group
+\[
+  \Sha(A/k) := \ker\!\left(H^1(k, A) \longrightarrow \prod_{v \in M_k} H^1(k_v, A)\right)
+\]
+is finite.
+\end{hypothesis}
+
+\begin{hypothesis}[Exact low-rank BSD formula over $\QQ$]\label{hyp:BSD1}
+For every elliptic curve $E/\QQ$ of algebraic rank $r = \rk E(\QQ) \in \{0, 1\}$,
+one has $\ord_{s=1} L(E, s) = r$, $\Sha(E/\QQ)$ is finite, and the exact
+leading-term formula holds:
+\begin{equation}\label{eq:bsd-exact}
+  \frac{L^{(r)}(E, 1)}{r!}
+  = \frac{\#\Sha(E/\QQ)\cdot \Omega_E \cdot \Reg(E/\QQ) \cdot \prod_p c_p}%
+         {\#E(\QQ)_{\mathrm{tors}}^2},
+\end{equation}
+where $\Omega_E = \int_{E(\RR)} |\omega_E|$ is the full real period of a
+minimal N\'eron differential, $\Reg(E/\QQ)$ is the N\'eron--Tate regulator
+($\Reg(E/\QQ) = 1$ if $r = 0$, and $\Reg(E/\QQ) = \langle P_1, P_1 \rangle$ for
+a generator $P_1$ of $E(\QQ)/E(\QQ)_{\mathrm{tors}}$ if $r = 1$), and $c_p$ is
+the Tamagawa number at $p$.
+\end{hypothesis}
+
+\begin{remark}[Unconditional status under the 2026 OpenAI preprints]\label{rem:oai}
+All results of this paper are proved cleanly under Hypothesis~\ref{hyp:F} (and
+Hypothesis~\ref{hyp:BSD1} for Theorem~\ref{thm:full-sha}). In the December~19,
+2026 preprint~\cite{Sha26}, OpenAI announces an unconditional proof of
+Hypothesis~\ref{hyp:F} (\cite[Theorem~1.1]{Sha26}) together with its core
+descent and Brauer--Manin corollaries:
+\begin{itemize}[leftmargin=2em]
+  \item $\cork_{\ZZ_\ell}\Sel_{\ell^\infty}(A/K) = \rk A(K)$ for every prime
+        $\ell$ and finite extension $K/k$ (\cite[Corollary~1.8]{Sha26});
+  \item stabilization in finite descent (\cite[Corollary~30.1]{Sha26});
+  \item single-class locally constant Brauer--Manin obstruction and exactness
+        $T(k) \neq \emptyset \iff T(\AAk_k)^{\Br} \neq \emptyset$ for all
+        abelian torsors (\cite[Proposition~30.3 and Corollary~1.10]{Sha26});
+  \item modified adelic approximation
+        $T(\AAk_k)^{\Br} = \pi^{-1}(\overline{\pi(T(k))})$
+        (\cite[Corollary~30.6]{Sha26}).
+\end{itemize}
+In the companion December~19, 2026 preprint~\cite{BSD26}, OpenAI announces the
+rank conjecture $\rk E(\QQ) = \ord_{s=1} L(E, s)$ for all elliptic curves over
+$\QQ$ (\cite[Theorem~1.1]{BSD26}) and a terminating analytic Mordell--Weil
+algorithm for $E/\QQ$ (\cite[Corollary~16.9]{BSD26}), while explicitly leaving
+the leading Taylor coefficient $L^{(r)}(E, 1)/r!$ open for $r \ge 2$.
+Combining~\cite[Corollary~1.8]{Sha26} with OpenAI's October~7, 2026
+preprint~\cite[Theorem~1.1]{LowBSD} (exact BSD formula from low Selmer corank)
+yields Hypothesis~\ref{hyp:BSD1} unconditionally. Stating our theorems
+explicitly under Hypotheses~\ref{hyp:F} and~\ref{hyp:BSD1} keeps our
+computability proofs completely independent of the peer review
+of~\cite{Sha26,BSD26,LowBSD}, while making Theorems~\ref{thm:torsor-dec},
+\ref{thm:universal-mw-sha}, \ref{thm:full-sha}, and~\ref{thm:k3} immediately
+unconditional once those inputs are invoked.
+\end{remark}
+
+\subsection{Main Results}
+
+Our first main theorem gives a fully effective, equation-only decision
+procedure for rational points on every torsor under an abelian variety over
+every number field.
+
+\begin{theorem}[Equation-only decidability for abelian torsors and genus-$1$ curves]\label{thm:torsor-dec}
+Assume Hypothesis~\ref{hyp:F}. There exists a terminating algorithm taking as
+input a number field $k$ (given by an irreducible defining polynomial over
+$\QQ$) and homogeneous polynomials $F_1, \dots, F_m \in k[x_0, \dots, x_N]$
+defining a smooth projective geometrically integral subvariety
+$T \subset \PP^N_k$ that is a torsor under some abelian variety $A/k$, which
+decides whether $T(k) \neq \emptyset$ and outputs either an explicit point
+$P \in T(k)$ or a finite obstruction certificate (either a place $v \in M_k$
+with $T(k_v) = \emptyset$, or an explicit Zariski-local Azumaya algebra
+$\mathcal{A}$ on $T$ with $T(\AAk_k)^{\mathcal{A}} = \emptyset$).
+
+In particular:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item The algorithm operates solely on the defining equations
+        $F_1, \dots, F_m$ of $T \subset \PP^N_k$ and does \emph{not} require
+        the underlying abelian variety $A$, its group law, the torsor action
+        $A \times T \to T$, the dual $A^\vee$, or $\Pic(T_{\bar k})$ as input.
+  \item Restricted to curves, the class of smooth projective geometrically
+        integral genus-$1$ curves $C \subset \PP^N_k$ is itself decidable from
+        $F_1, \dots, F_m$, and $C(k) \neq \emptyset$ is decidable uniformly
+        across all genus-$1$ curves over all number fields $k$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:torsor-dec} stands in sharp contrast to Hilbert's Tenth
+Problem over $\QQ$ (and over rings of integers of number fields): whereas
+existence of rational points on general projective varieties over $\QQ$ is
+widely expected to be undecidable, existence of rational points on every
+genus-$1$ curve and every abelian torsor of arbitrary dimension $g \ge 1$ over
+every number field $k$ is algorithmically decidable from equations alone.
+
+Our second main theorem strictly generalizes the elliptic-curve Mordell--Weil
+algorithm over $\QQ$ of~\cite[Corollary~16.9]{BSD26} in two independent
+directions simultaneously: it removes all analytic $L$-functions and modularity
+assumptions, applies to \emph{every} abelian variety over \emph{every} number
+field, and computes the exact $\ell$-primary Tate--Shafarevich group
+$\Sha(A/k)[\ell^\infty]$ for every prime $\ell$.
+
+\begin{theorem}[Universal $L$-function-free Mordell--Weil and ${\Sha[\ell^\infty]}$ algorithm]\label{thm:universal-mw-sha}
+Assume Hypothesis~\ref{hyp:F}. There exists a terminating algorithm that takes
+as input a number field $k$, a projective abelian variety $A \subset \PP^N_k$
+equipped with an explicit origin $O \in A(k)$ and explicit morphisms defining
+addition $+ : A \times A \to A$ and inversion $[-1] : A \to A$, and a prime
+$\ell$, and outputs:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item the exact finite abelian group $\Sha(A/k)[\ell^\infty]$ (as a list of
+        invariant factors), and
+  \item the exact Mordell--Weil group $A(k)$, specified by its rank
+        $r = \rk A(k)$, the complete list of torsion points
+        $A(k)_{\mathrm{tors}}$, and explicit points $B_1, \dots, B_r \in A(k)$
+        whose classes form a $\ZZ$-basis of $A(k)/A(k)_{\mathrm{tors}}$.
+\end{enumerate}
+The algorithm uses no analytic $L$-functions, no modularity hypotheses, and no
+a priori height bounds.
+\end{theorem}
+
+The key mechanism behind Theorem~\ref{thm:universal-mw-sha} is a completely
+effective realization of the finite-descent stabilization criterion
+(\cite[Corollary~30.1]{Sha26}) via a single maximal finite Kummer extension
+$M_{\max}/k$, a three-line first-order local Kummer check decidable by
+Macintyre's theorem, and an explicit effective symmetric-embedding height
+comparison $|h([2]P) - 4h(P)| \le C_A$ that avoids assuming projective
+normality.
+
+Next, we determine the exact computability boundary for the \emph{complete}
+finite abelian group $\Sha(A/k)$ (aggregating all primes $\ell$ simultaneously).
+
+\begin{theorem}[Complete $\Sha(E/\QQ)$ in ranks $0$ and $1$]\label{thm:full-sha}
+Assume Hypotheses~\ref{hyp:F} and~\ref{hyp:BSD1}. There exists a terminating
+algorithm that, given a Weierstrass equation of an elliptic curve $E/\QQ$ of
+rank $r \in \{0, 1\}$, certifies $r$, computes $E(\QQ)$ completely, and outputs
+the exact finite abelian group $\Sha(E/\QQ)$ as a list of invariant factors.
+\end{theorem}
+
+\begin{proposition}[Exact computability boundary for rank $\ge 2$ and general $A/k$]\label{prop:boundary}
+Assume Hypothesis~\ref{hyp:F}. For the class of all abelian varieties $A/k$
+over number fields $k$---and in particular for elliptic curves $E/\QQ$ of rank
+$r \ge 2$---computing the complete finite abelian group $\Sha(A/k)$ is
+Turing-equivalent to computing an upper bound $B(A/k) \in \ZZ_{\ge 1}$ on
+\[
+  \ell_{\max}(A/k) := \max\bigl(\{1\} \cup \{\ell \text{ prime} : \Sha(A/k)[\ell] \neq 0\}\bigr).
+\]
+\end{proposition}
+
+Proposition~\ref{prop:boundary} isolates an honest algorithmic frontier that
+remains open even unconditionally under~\cite{Sha26,BSD26}: because
+\cite[Theorem~1.1]{Sha26} proves finiteness of $\Sha(A/k)$ by contradiction
+with no effective upper bound on $\#\Sha(A/k)$, and \cite[Theorem~1.1]{BSD26}
+does not determine $L^{(r)}(E, 1)/r!$ for $r \ge 2$, no known unconditional
+algorithm can certify $\Sha(E/\QQ)[\ell] = 0$ simultaneously for all
+sufficiently large primes $\ell$ when $\rk E(\QQ) \ge 2$.
+
+Finally, we establish the exact, uninflated arithmetic-geometric consequences
+of Hypothesis~\ref{hyp:F} (and Theorem~\ref{thm:torsor-dec}'s Azumaya
+machinery) for Kummer K3 surfaces, zero-cycles on curves and rationally
+connected fibrations, and higher-genus curves.
+
+\begin{theorem}[Kummer K3 surfaces, zero-cycles on curves and rationally connected fibrations, and higher-genus curves]\label{thm:k3}
+Assume Hypothesis~\ref{hyp:F}.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Kummer K3 surfaces and generalized Kummer varieties (Hasse
+        principle and decidability):} For every Kummer K3 surface
+        $X = \Kum(E_1 \times E_2)$ satisfying the $2$-torsion non-degeneracy
+        hypotheses of Skorobogatov--Swinnerton-Dyer~\cite{SSD2005}, every
+        generalized Kummer variety attached to a $2$-covering of an abelian
+        variety satisfying the Galois-image hypotheses of
+        Harpaz--Skorobogatov~\cite{HarpazSkorobogatov2016}, and every Kummer
+        variety satisfying the $2$-descent hypotheses of
+        Harpaz~\cite{Harpaz2019}, the Brauer--Manin obstruction is the only
+        obstruction to the Hasse principle:
+        \[
+          X(k) \neq \emptyset \iff X(\AAk_k)^{\Br} \neq \emptyset.
+        \]
+        Moreover, deciding $X(k) \neq \emptyset$ from homogeneous defining
+        equations of $X \subset \PP^N_k$ is algorithmically decidable for all
+        varieties in these families.
+  \item \emph{Zero-cycles of degree~$1$ on curves and rationally connected
+        fibrations:}
+        \begin{enumerate}[label=\textup{(\roman*)}]
+          \item For every smooth projective geometrically integral curve $C$ of
+                arbitrary genus $g \ge 0$ over a number field $k$, the
+                Brauer--Manin obstruction is the only obstruction to the
+                existence of a zero-cycle of degree~$1$ on $C$ (and the
+                Colliot-Th\'el\`ene--Saito exact sequence $(E)$ holds for $C$).
+          \item For every smooth projective geometrically integral variety $X/k$
+                admitting a dominant morphism $f : X \to C$ to a smooth
+                projective curve $C/k$ of arbitrary genus with rationally
+                connected geometric generic fiber satisfying the singular-fiber
+                splitness/abelianness hypotheses of Wittenberg~\cite{Wittenberg2012}
+                (and whose smooth fibers over a Hilbert subset satisfy
+                Brauer--Manin exactness for zero-cycles of degree~$1$, as for
+                conic bundles, Severi--Brauer fibrations, quadric bundles, and
+                del Pezzo fibrations), the Brauer--Manin obstruction is the
+                only obstruction to the existence of a zero-cycle of degree~$1$
+                (and to weak approximation for zero-cycles of degree~$1$) on $X$.
+        \end{enumerate}
+  \item \emph{Higher-genus curves (Mordell--Weil sieve and finite abelian
+        descent):} For every smooth projective geometrically integral curve $C$
+        of genus $g \ge 2$ over a number field $k$ with Jacobian $J = \Jac(C)$
+        and Albanese torsor $T = \Pic^1(C)$, inside the modified adelic space
+        $T(\AAk_k)_\bullet = \prod_{v \nmid \infty} T(k_v) \times \prod_{v \mid \infty} \pi_0(T(k_v))$
+        one has
+        \[
+          C(\AAk_k)_\bullet^{\Br}
+          = C(\AAk_k)_\bullet^{\Br_1(C)}
+          = C(\AAk_k)_\bullet^{\fab}
+          = C(\AAk_k)_\bullet \cap \overline{T(k)}.
+        \]
+        In particular, the Mordell--Weil sieve (closure of $T(k)$ in
+        $T(\AAk_k)_\bullet$) coincides with both finite abelian descent and the
+        Brauer--Manin obstruction.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Strict scope boundary: general elliptic K3 surfaces and diagonal quartics]\label{rem:fence}
+Theorem~\ref{thm:k3} does \emph{not} establish the Brauer--Manin Hasse
+principle for \emph{rational points}---nor for \emph{zero-cycles of degree~$1$}---%
+on general elliptic K3 surfaces or diagonal quartic surfaces
+$ax^4 + by^4 + cz^4 + dw^4 = 0$. For rational points, the classical fibration
+theorems of Colliot-Th\'el\`ene--Skorobogatov--Swinnerton-Dyer~\cite{CTSSD1998},
+Swinnerton-Dyer~\cite{SwinnertonDyer2000}, and Wittenberg~\cite{Wittenberg2007}
+require \emph{both} Hypothesis~\ref{hyp:F} \emph{and} Schinzel's
+Hypothesis~\textup{(H)}, and Harpaz--Wittenberg~\cite{HarpazWittenberg2016}
+does not apply to genus-$1$ fibers. For zero-cycles of degree~$1$,
+Wittenberg~\cite{Wittenberg2012} requires rationally connected geometric
+generic fibers ($H^1(X_{\bar\eta}, \OO) = 0$, finite $\Br(X_\eta)/\Br(k(\eta))$),
+which fails for elliptic K3 surfaces and general abelian fibrations; see
+Section~\ref{sec:k3-fence}.
+\end{remark}
+
+\subsection{Organization}
+Section~\ref{sec:local} develops effective bad-place computation (including
+geometric integrality of special fibers) and effective local solubility via
+explicit Lang--Weil, Tarski--Seidenberg, and Macintyre's theorem.
+Section~\ref{sec:azumaya} constructs the general effective Azumaya
+Brauer--Manin semidecision procedure for finite tuples of Azumaya algebras and
+proves Theorem~\ref{thm:torsor-dec}. Section~\ref{sec:mw-sha} constructs
+effective Selmer towers, proves the two-sided stabilization and $\Sha[\ell^\infty]$
+extraction theorem, establishes the effective symmetric-embedding height
+comparison and infinite-descent algorithm, and proves
+Theorem~\ref{thm:universal-mw-sha}. Section~\ref{sec:full-sha} proves
+Theorem~\ref{thm:full-sha} and Proposition~\ref{prop:boundary}.
+Section~\ref{sec:k3} proves Theorem~\ref{thm:k3} and details the scope boundary
+of Remark~\ref{rem:fence}. Section~\ref{sec:examples} works out Selmer's cubic,
+the Lind--Reichardt curve, and the Cremona curves \texttt{571a1} and
+\texttt{681b1} in full arithmetic detail, and summarizes our companion Python
+verification suite and core Lean~4.33.1 formalization.
+
+% ============================================================================
+\section{Effective Local Solubility and First-Order Local Decision Procedures}\label{sec:local}
+% ============================================================================
+
+Throughout, a number field $k$ is presented by a monic irreducible polynomial
+$P_k(t) \in \QQ[t]$ so that $k \cong \QQ[t]/(P_k)$, with explicitly computable
+ring of integers $\OO_k$, integral basis, and prime ideal factorizations
+(e.g., via standard algorithmic algebraic number theory~\cite{Cohen1993}).
+A projective subscheme $X \subset \PP^N_k$ is presented by a finite tuple of
+homogeneous polynomials $F_1, \dots, F_m \in k[x_0, \dots, x_N]$. We denote by
+$M_k = M_k^0 \sqcup M_k^\infty$ the set of finite and archimedean places of
+$k$, and for $v \in M_k^0$ we write $\OO_{k_v}$ for the valuation ring,
+$\FF_v$ for the residue field, and $q_v = \#\FF_v$.
+
+\subsection{Effective Bad-Place Sets and Geometric Integrality of Reductions}
+
+To apply explicit Lang--Weil bounds to the special fibers of an integral model,
+we must compute a finite set of places outside which the special fiber is not
+merely smooth of the expected dimension, but also flat and geometrically
+integral of the same degree.
+
+\begin{proposition}[Effective good-reduction set]\label{prop:bad-places}
+Given a number field $k$ and homogeneous polynomials
+$F_1, \dots, F_m \in k[x_0, \dots, x_N]$ defining a smooth projective
+geometrically integral subvariety $X \subset \PP^N_k$, there is an algorithm
+that computes the dimension $g = \dim X$, the degree $\delta = \deg X$, an
+integral model $\mathcal{X} \subset \PP^N_{\OO_k}$ with generic fiber $X$, and
+a finite set of places $S_{\mathrm{bad}} \subset M_k$ containing $M_k^\infty$
+such that for every finite place $v \notin S_{\mathrm{bad}}$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item the special fiber $\mathcal{X}_{\FF_v} \subset \PP^N_{\FF_v}$ is smooth
+        and geometrically integral of dimension $g$ and degree $\delta$;
+  \item the morphism $\mathcal{X}_{\OO_{k_v}} \to \Spec \OO_{k_v}$ is smooth
+        and projective.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $S_k := k[x_0, \dots, x_N]$ and $I := (F_1, \dots, F_m) \subset S_k$.
+Using Gr\"obner bases over $k$ (Buchberger's algorithm), we compute the
+saturation $I^{\mathrm{sat}} = (I : (x_0, \dots, x_N)^\infty)$, its reduced
+Gr\"obner basis $\{G_1, \dots, G_r\}$ with respect to a fixed monomial order, and
+the Hilbert polynomial $P_X(t) = \frac{\delta}{g!} t^g + \cdots$ of
+$R := S_k / I^{\mathrm{sat}}$, reading off $g = \dim X$ and $\delta = \deg X$.
+Clearing denominators, we may assume $G_1, \dots, G_r \in \OO_k[x_0, \dots, x_N]$
+and define $\mathcal{X} := \operatorname{Proj}(\OO_k[x_0, \dots, x_N]/(G_1, \dots, G_r))$.
+
+We now assemble three explicit finite sets of finite places:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Flatness and Hilbert-polynomial preservation ($S_{\mathrm{flat}}$):}
+        Compute a graded finite free resolution
+        \[
+          0 \to F_p \xrightarrow{\,d_p\,} \cdots
+            \xrightarrow{\,d_1\,} F_0 \to R \to 0
+          \qquad (p \le N + 1)
+        \]
+        of $R = S_k / I^{\mathrm{sat}}$ over $S_k$ via Schreyer's algorithm
+        (Gr\"obner bases for syzygy modules at each homological step
+        $i = 1, \dots, p$). Writing $F_i = \bigoplus_\ell S_k(-t_{i,\ell})$,
+        the maximal shift $r_{\max} := \max_{i, \ell}(t_{i,\ell} - i)$ is a
+        computable upper bound on the Castelnuovo--Mumford regularity
+        $\operatorname{reg}(R) \le r_{\max}$ (since a Schreyer resolution need
+        not be minimal); set $d := \max\{1, r_{\max} + 1\}$. Let
+        $S_{\mathrm{flat}}$ consist of all finite places dividing any
+        denominator or leading coefficient of $G_1, \dots, G_r$, or any
+        denominator or leading coefficient in the module Gr\"obner bases and
+        Buchberger $S$-polynomial reduction identities across \emph{all}
+        $p \le N + 1$ syzygy steps of the Schreyer resolution (including all
+        entries of the differential matrices $d_1, \dots, d_p$). For every
+        $v \notin S_{\mathrm{flat}}$, reduction modulo $\mathfrak{p}_v$
+        preserves the initial ideal of $I^{\mathrm{sat}}$ and the initial
+        submodule of $\im(d_i)$ for every $i = 1, \dots, p$, and hence
+        preserves the Hilbert function of $R$ and of every $\im(d_i)$ in
+        \emph{all} degrees $m \ge 0$. By rank-nullity applied inductively from
+        $i = 0$ to $p$ in every degree $m \ge 0$, the reduced complex
+        $0 \to \bar F_p \to \dots \to \bar F_0 \to R(\FF_v) \to 0$ is exact in
+        \emph{all} degrees with the exact same grading shifts $t_{i, \ell}$.
+        In particular, $\mathcal{X}_{\OO_{k_v}} \to \Spec \OO_{k_v}$ is flat,
+        every special fiber $\mathcal{X}_{\FF_v}$ has dimension $g$ and degree
+        $\delta$, $\operatorname{reg}(R(\FF_v)) \le r_{\max} < d$, and for all
+        $m \ge d$ (in particular $m \in \{d, 2d\}$) the natural map
+        $R(\FF_v)_m := (\FF_v[x_0, \dots, x_N]/(\bar G_1, \dots, \bar G_r))_m \to
+        H^0(\mathcal{X}_{\FF_v}, \OO_{\mathcal{X}_{\FF_v}}(m))$ is an
+        isomorphism.
+  \item \emph{Smoothness ($S_{\mathrm{sm}}$):}
+        Let $J \subset S_k$ be the ideal generated by $G_1, \dots, G_r$ and all
+        $(N-g) \times (N-g)$ minors of the Jacobian matrix
+        $(\partial G_i / \partial x_j)$. Since $X/k$ is smooth of pure
+        dimension $g$, the projective zero locus of $J$ is empty. By Hilbert's
+        Nullstellensatz, there exist $M \ge 1$ and polynomials
+        $A_{j, s} \in S_k$ expressing each $x_j^M$ ($0 \le j \le N$) as a
+        combination of the generators of $J$; these certificates are computable
+        by Gr\"obner bases (e.g., Rabinowitsch's trick). Let $S_{\mathrm{sm}}$ be
+        the set of finite places dividing any denominator appearing in the
+        certificates $A_{j, s}$. For $v \notin S_{\mathrm{flat}} \cup S_{\mathrm{sm}}$,
+        flatness of $\mathcal{X}_{\OO_{k_v}} \to \Spec \OO_{k_v}$ over the
+        discrete valuation ring $\OO_{k_v}$ with irreducible generic fiber $X$
+        of dimension $g$ implies that every irreducible component of the
+        special fiber $\mathcal{X}_{\FF_v}$ has dimension $g$ (i.e.,
+        $\mathcal{X}_{\FF_v}$ is equidimensional of pure dimension $g$); since
+        the Jacobian ideal of $\mathcal{X}_{\FF_v}$ is still irrelevant,
+        $\mathcal{X}_{\FF_v}$ is smooth of pure dimension $g$ over $\FF_v$,
+        and hence $\mathcal{X}_{\OO_{k_v}} \to \Spec \OO_{k_v}$ is
+        smooth~\cite[Tag~01V8]{Stacks}.
+  \item \emph{Geometric connectedness ($S_{\mathrm{conn}}$):}
+        Because $d > \operatorname{reg}(R)$, $R_d = H^0(X, \OO_X(d))$ generates
+        the very ample sheaf $\OO_X(d)$, and $R_{2d} = H^0(X, \OO_X(2d))$. We
+        claim that over any field $F$ with these two equalities, the ring of
+        global regular functions identifies canonically with the linear
+        subspace
+        \begin{align*}
+          H^0(X_F, \OO_{X_F}) \cong \bigl\{\phi \in \End_F(R_d) :\;
+          &\phi(f)\cdot g = f \cdot \phi(g) \text{ in } R_{2d} \\
+          &\text{for all } f, g \in R_d\bigr\}.
+        \end{align*}
+        Indeed, multiplication by $a \in H^0(X_F, \OO_{X_F})$ gives such an
+        endomorphism, injectively because $R_d$ generates $\OO_{X_F}(d)$.
+        Conversely, given $\phi$ satisfying $\phi(f)g = f\phi(g)$ in $R_{2d}$,
+        the local functions $a_f := \phi(f)/f \in \OO_{X_F}(D_+(f))$ agree on
+        every overlap $D_+(fg)$ and glue across the open cover
+        $\{D_+(f) : f \in R_d\}$ to a global section $a \in H^0(X_F, \OO_{X_F})$.
+        Since $X$ is geometrically integral over $k$, we have
+        $\dim_k H^0(X, \OO_X) = 1$, so the homogeneous linear system defining
+        $\phi$ over $k$ has rank $(\dim_k R_d)^2 - 1$. Choose a nonzero minor
+        of size $(\dim_k R_d)^2 - 1$ of this linear system (computed by Gaussian
+        elimination over $k$) and let $S_{\mathrm{conn}}$ be the set of finite
+        places dividing its numerator or any denominator of its entries. For
+        $v \notin S_{\mathrm{flat}} \cup S_{\mathrm{sm}} \cup S_{\mathrm{conn}}$,
+        the reduced linear system over $\FF_v$ still has rank at least (hence
+        equal to) $(\dim_{\FF_v} R(\FF_v)_d)^2 - 1$, forcing
+        $\dim_{\FF_v} H^0(\mathcal{X}_{\FF_v}, \OO_{\mathcal{X}_{\FF_v}}) = 1$.
+        Since $\mathcal{X}_{\FF_v}$ is smooth and projective over $\FF_v$,
+        $h^0 = 1$ implies $\mathcal{X}_{\FF_v}$ is geometrically connected and
+        hence geometrically integral.
+\end{enumerate}
+Setting $S_{\mathrm{bad}} := M_k^\infty \cup S_{\mathrm{flat}} \cup S_{\mathrm{sm}} \cup S_{\mathrm{conn}}$
+completes the proof.
+\end{proof}
+
+\subsection{First-Order Local Decidability and Adelic Solubility}
+
+We record the uniform first-order reduction from finite extensions of $\QQ_p$
+to $\QQ_p$ itself, and then establish effective adelic solubility.
+
+\begin{lemma}[Uniform first-order decidability over $k_v$]\label{lem:macintyre}
+Let $k$ be a number field and $v \in M_k$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item If $v \in M_k^\infty$, the first-order theory of $k_v$ in the language
+        of rings (with parameters from $k$) is effectively decidable.
+  \item If $v \in M_k^0$ lies over a rational prime $p$, then an explicit
+        $\QQ_p$-basis of $k_v$ (together with multiplication constants and the
+        norm form $N_{k_v/\QQ_p}$) is computable from $P_k$, and the
+        first-order theory of the valued field $(k_v, v)$ with parameters from
+        $k$ is effectively decidable uniformly in $(k, v)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For $v \in M_k^\infty$, $k_v \cong \RR$ or $\CC$, and effective quantifier
+elimination holds by Tarski--Seidenberg~\cite{Tarski1951} (identifying
+$\CC \cong \RR^2$ when $v$ is complex, with the real/complex embedding of the
+primitive element of $k$ specified by isolating intervals or boxes).
+
+For $v \in M_k^0$ above $p$, factoring $P_k(t)$ over $\QQ_p$ (effectively via
+Montes/Newton polygons and Hensel lifting, or by enumerating irreducible
+factors in $\QQ[t]$ whose $p$-adic completions match) yields the local
+irreducible factor $Q_v(t) \in \QQ_p[t]$ of degree $n_v = [k_v : \QQ_p]$
+(approximated to sufficient $p$-adic precision, or algebraically represented
+via Krasner's lemma by a polynomial $\widetilde{Q}_v \in \QQ[t]$ defining an
+isomorphic $\QQ_p$-algebra). Identifying $k_v \cong \QQ_p^{n_v}$ via the power
+basis $1, \alpha_v, \dots, \alpha_v^{n_v - 1}$ (where $\alpha_v = t \bmod \widetilde{Q}_v$),
+field addition and multiplication in $k_v$ become polynomial operations over
+$\QQ_p$, and the valuation predicate $v(z) \ge 0$ (resp.\ $v(z) > 0$)
+translates to $v_p(N_{k_v/\QQ_p}(z)) \ge 0$ (resp.\ $> 0$), where
+$N_{k_v/\QQ_p}$ is an explicit homogeneous degree-$n_v$ polynomial over $\QQ$
+in the $n_v$ coordinates. Moreover, the exact image inside
+$k_v \cong \QQ_p[t]/(\widetilde{Q}_v)$ of the primitive element
+$\theta = t \bmod P_k \in k$ is uniquely existentially definable by the
+Hensel--Krasner condition
+$\exists \theta \in k_v : (P_k(\theta) = 0 \wedge v(\theta - \alpha_v) > M_v)$
+for a computable precision threshold $M_v \in \ZZ_{\ge 1}$, which rigorously
+translates every parameter from $k$ into Macintyre's language over $\QQ_p$.
+Every first-order sentence over $(k_v, v)$ with parameters from $k$ therefore
+translates effectively into a first-order sentence over $(\QQ_p, v_p)$ in
+Macintyre's language, which is effectively decidable by Ax--Kochen--Ershov and
+Macintyre's quantifier elimination theorem~\cite{AxKochen1965,Macintyre1976}.
+\end{proof}
+
+\begin{proposition}[Effective adelic solubility test]\label{prop:adelic}
+Given a number field $k$ and homogeneous polynomials
+$F_1, \dots, F_m \in k[x_0, \dots, x_N]$ defining a smooth projective
+geometrically integral subvariety $X \subset \PP^N_k$ of dimension $g \ge 1$,
+there is a terminating algorithm deciding whether $X(\AAk_k) \neq \emptyset$.
+When $X(\AAk_k) = \emptyset$, the algorithm outputs an explicit place
+$v \in M_k$ with $X(k_v) = \emptyset$.
+\end{proposition}
+
+\begin{proof}
+Compute $g = \dim X$, $\delta = \deg X$, the integral model $\mathcal{X}$, and
+the finite set $S_{\mathrm{bad}}$ using Proposition~\ref{prop:bad-places}. By
+the explicit Lang--Weil estimates of Ghorpade--Lachaud~\cite{GhorpadeLachaud2002}
+(or Cafure--Matera~\cite{CafureMatera2006} applied to a nonempty affine chart),
+there is an explicitly computable threshold
+$q_0 = q_0(N, g, \delta) \in \ZZ_{\ge 1}$ depending only on $N, g, \delta$ such
+that every smooth projective geometrically integral variety
+$V \subset \PP^N_{\FF_q}$ of dimension $g \ge 1$ and degree $\delta$ over a
+finite field $\FF_q$ with $q > q_0$ satisfies $\#V(\FF_q) \ge 1$. (When $X$ is
+a smooth projective curve of genus~$1$, i.e., $g = 1$ and $p_a(X) = 1$, Hasse's
+bound $\#V(\FF_q) \ge q + 1 - 2\sqrt{q} = (\sqrt{q}-1)^2 > 0$ forces
+$\#V(\FF_q) \ge 1$ by integrality for every $q \ge 2$, allowing $q_0 = 1$.)
+
+Let
+\[
+  S_0 := S_{\mathrm{bad}} \cup \bigl\{v \in M_k^0 : q_v \le q_0(N, g, \delta)\bigr\}.
+\]
+This set is finite and computable by factoring all rational primes $p \le q_0$
+in $\OO_k$. For every $v \notin S_0$, Proposition~\ref{prop:bad-places} ensures
+that $\mathcal{X}_{\OO_{k_v}} \to \Spec \OO_{k_v}$ is smooth with geometrically
+integral special fiber $\mathcal{X}_{\FF_v}$ of dimension $g$ and degree
+$\delta$; since $q_v > q_0$, there exists a smooth point in
+$\mathcal{X}(\FF_v)$, which lifts to a point in
+$\mathcal{X}(\OO_{k_v}) = X(k_v)$ by Hensel's lemma.
+
+Consequently, $X(\AAk_k) \neq \emptyset$ holds if and only if
+$X(k_v) \neq \emptyset$ for every $v \in S_0$. For each $v \in S_0$, the
+condition $X(k_v) \neq \emptyset$ is the first-order existential sentence
+\[
+  \exists x_0, \dots, x_N \in k_v :
+  \Bigl(\bigvee_{j=0}^N x_j \neq 0\Bigr) \wedge
+  \Bigl(\bigwedge_{i=1}^m F_i(x_0, \dots, x_N) = 0\Bigr),
+\]
+which is effectively decidable by Lemma~\ref{lem:macintyre}. Testing each
+$v \in S_0$ terminates and either certifies $X(\AAk_k) \neq \emptyset$ or
+returns an obstructing place $v \in S_0$ with $X(k_v) = \emptyset$.
+\end{proof}
+
+% ============================================================================
+\section{Equation-Only Decidability via Azumaya Brauer--Manin Enumeration}\label{sec:azumaya}
+% ============================================================================
+
+In this section we construct a completely self-contained, equation-only
+semidecision procedure for emptiness of the Brauer--Manin set
+$X(\AAk_k)^{\Br}$ for any smooth projective geometrically integral variety
+$X \subset \PP^N_k$, handling both single Brauer classes (sufficient for
+abelian torsors) and finite tuples of Brauer classes (required for Kummer K3
+surfaces in Theorem~\ref{thm:k3}(a)), and deduce Theorem~\ref{thm:torsor-dec}.
+Our construction makes fully explicit the Azumaya-algebra framework pioneered
+by Poonen~\cite{Poonen2006} and Kresch--Tschinkel~\cite{KreschTschinkel2008}.
+
+\subsection{Effective Enumeration of Zariski-Local Azumaya Algebras}
+
+Recall that for a scheme $X$, the cohomological Brauer group is
+$\Br(X) := H^2_{\text{\'et}}(X, \mathbb{G}_m)$, while the Azumaya Brauer group
+$\Br_{\Az}(X) \subseteq \Br(X)$ consists of similarity classes of Azumaya
+algebras on $X$.
+
+\begin{lemma}[Gabber representability and Zariski-local presentations]\label{lem:az-enum}
+Let $X \subset \PP^N_k$ be a smooth projective geometrically integral variety
+given by homogeneous polynomials $F_1, \dots, F_m \in k[x_0, \dots, x_N]$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Every class $\beta \in \Br(X)$ is represented by an Azumaya algebra
+        $\mathcal{A}$ of some degree $d \ge 1$ on $X$.
+  \item Every Azumaya algebra $\mathcal{A}$ of degree $d$ on $X$ admits a
+        finite certified Zariski-local presentation $\mathcal{P}$ over $k$,
+        and the set of all valid presentations $\mathcal{P}$ is recursively
+        enumerable from $(k, F_1, \dots, F_m)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) is Gabber's theorem (proved in de~Jong~\cite{deJong2003}): since $X$
+is projective over $k$, it carries an ample line bundle, so
+$\Br_{\Az}(X) = \Br(X)$.
+
+For~(b), an Azumaya algebra $\mathcal{A}$ of degree $d$ on $X$ is a locally
+free $\OO_X$-algebra of rank $d^2$ such that the canonical multiplication map
+$\mu : \mathcal{A} \otimes_{\OO_X} \mathcal{A}^{\mathrm{op}} \to \mathcal{E}nd_{\OO_X}(\mathcal{A})$
+is an isomorphism. Since $X$ is quasi-compact and the distinguished affine
+opens $D_+(f)$ (for homogeneous $f \in k[x_0, \dots, x_N]$ of positive degree)
+form a basis for the Zariski topology, $\mathcal{A}$ is free of rank $d^2$ on a
+finite Zariski open cover $U_i = D_+(f_i) \cap X$ ($1 \le i \le r$). Thus
+$\mathcal{A}$ is completely specified by a finite tuple $\mathcal{P}$ of
+algebraic data over $k$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item an integer $d \ge 1$ and homogeneous polynomials
+        $f_1, \dots, f_r \in k[x_0, \dots, x_N]$ of positive degrees, together
+        with an integer $M \ge 1$ and homogeneous Nullstellensatz cover
+        certificates $A_{j, i}, B_{j, s} \in k[x_0, \dots, x_N]$ satisfying
+        \begin{equation}\label{eq:cover-cert}
+          x_j^M = \sum_{i=1}^r A_{j, i} f_i + \sum_{s=1}^m B_{j, s} F_s
+          \qquad (0 \le j \le N);
+        \end{equation}
+  \item for each $i \in \{1, \dots, r\}$, structure constants
+        $c_{i, ab}^c = P_{i, ab}^c / f_i^{e_i} \in \OO_X(U_i)$
+        ($1 \le a, b, c \le d^2$, with $P_{i, ab}^c$ homogeneous of degree
+        $e_i \deg f_i$) defining a unital associative $\OO_X(U_i)$-algebra
+        $A_i$ with basis $e_1 = 1, e_2, \dots, e_{d^2}$, together with explicit
+        polynomial certificates modulo $I = (F_1, \dots, F_m)$ (after clearing
+        powers of $f_i$) verifying unitality ($c_{i, 1b}^c = c_{i, b1}^c = \delta_{bc}$)
+        and associativity
+        $\sum_u c_{i, ab}^u c_{i, uc}^w = \sum_u c_{i, bc}^u c_{i, au}^w$;
+  \item for each $i$, an explicit Azumaya inverse
+        $u_i = Q_i / f_i^{e'_i} \in \OO_X(U_i)$ and polynomial certificate
+        modulo $I$ showing $u_i \cdot \det(\mu_i) = 1$ in $\OO_X(U_i)$, where
+        $\mu_i : A_i \otimes A_i^{\mathrm{op}} \to M_{d^2}(\OO_X(U_i))$ is the
+        $d^4 \times d^4$ matrix of left-and-right multiplication in the basis
+        $\{e_a \otimes e_b\}$;
+  \item for each pair $(i, j)$, invertible transition matrices
+        $g_{ij}, h_{ij} \in M_{d^2}(\OO_X(U_i \cap U_j))$ with explicit
+        polynomial certificates modulo $I$ (after clearing powers of $f_i f_j$)
+        verifying $g_{ij} h_{ij} = h_{ij} g_{ij} = I_{d^2}$,
+        $\OO_X$-algebra homomorphism compatibility with the structure constants
+        $c_{i, ab}^c$ and $c_{j, ab}^c$, and the cocycle identity
+        $g_{ij} g_{jk} = g_{ik}$ on $U_i \cap U_j \cap U_k$.
+\end{enumerate}
+Conversely, every tuple $\mathcal{P}$ satisfying~\textup{(1)}--\textup{(4)}
+glues to an Azumaya algebra of degree $d$ on $X$: indeed,
+\eqref{eq:cover-cert} certifies over $\bar k$ that $\{U_i\}_{i=1}^r$ covers
+$X$, and over any commutative ring a linear endomorphism of a free module of
+finite rank $d^4$ is an isomorphism if and only if its determinant is a unit.
+Because all polynomial quotient witnesses modulo $(F_1, \dots, F_m)$ are
+included explicitly in $\mathcal{P}$, verifying~\textup{(1)}--\textup{(4)}
+requires only exact polynomial identity checking in $k[x_0, \dots, x_N]$, and
+hence all valid presentations $\mathcal{P}$ are recursively enumerable.
+\end{proof}
+
+\subsection{Computable Bad-Place Sets and Local Hasse Invariants}
+
+\begin{lemma}[Computable unramified locus $S(\mathcal{P})$]\label{lem:S-az}
+Let $\mathcal{P}$ be a valid Zariski-local presentation of an Azumaya algebra
+$\mathcal{A}$ of degree $d$ on $X \subset \PP^N_k$. Let $S(\mathcal{P}) \subset M_k$
+be the finite computable set of places consisting of $M_k^\infty$,
+$S_{\mathrm{bad}}$ from Proposition~\ref{prop:bad-places}, and all finite
+places $v \in M_k^0$ dividing any denominator appearing in $F_1, \dots, F_m$ or
+in any polynomial or certificate of data~\textup{(1)}--\textup{(4)} of
+Lemma~\ref{lem:az-enum}. Then for every finite place $v \notin S(\mathcal{P})$
+and every local point $x_v \in X(k_v)$,
+\[
+  \inv_v\bigl(\mathcal{A}(x_v)\bigr) = 0 \in \QQ/\ZZ.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix $v \notin S(\mathcal{P})$ and $x_v \in X(k_v)$. Scaling homogeneous
+coordinates, represent $x_v = [x_0 : \dots : x_N]$ with
+$x_0, \dots, x_N \in \OO_{k_v}$ and $\min_{0 \le j \le N} v(x_j) = 0$, so some
+$x_{j_0} \in \OO_{k_v}^\times$. Since $v \notin S(\mathcal{P})$, every
+coefficient in the cover certificate~\eqref{eq:cover-cert} lies in $\OO_{k_v}$,
+and $F_s(x_0, \dots, x_N) = 0$ for all $s$. Evaluating~\eqref{eq:cover-cert} at
+$(x_0, \dots, x_N)$ gives
+\[
+  x_{j_0}^M = \sum_{i=1}^r A_{j_0, i}(x) f_i(x) \in \OO_{k_v}^\times,
+\]
+so there exists $i \in \{1, \dots, r\}$ with $f_i(x) \in \OO_{k_v}^\times$.
+Evaluating the integral structure constants $c_{i, ab}^c(x) = P_{i, ab}^c(x)/f_i(x)^{e_i}$,
+the integral associativity/unitality certificates, and the integral Azumaya
+inverse $u_i(x) = Q_i(x)/f_i(x)^{e'_i}$ at $x$ yields a free rank-$d^2$
+unital associative $\OO_{k_v}$-algebra $\widetilde{A}_v$ whose multiplication
+map $\widetilde{A}_v \otimes_{\OO_{k_v}} \widetilde{A}_v^{\mathrm{op}} \to M_{d^2}(\OO_{k_v})$
+has determinant a unit in $\OO_{k_v}^\times$. Thus $\widetilde{A}_v$ is an
+Azumaya algebra over $\OO_{k_v}$ with generic fiber
+$\widetilde{A}_v \otimes_{\OO_{k_v}} k_v \cong \mathcal{A}(x_v)$. Since
+$\OO_{k_v}$ is a complete discrete valuation ring with finite residue field
+$\FF_v$, Wedderburn's theorem gives $\Br(\FF_v) = 0$ and Hensel's lemma gives
+$\Br(\OO_{k_v}) = 0$~\cite[Ch.~IV, Cor.~2.13]{Milne1980}. Therefore
+$\mathcal{A}(x_v)$ splits in $\Br(k_v)$, so $\inv_v(\mathcal{A}(x_v)) = 0$.
+\end{proof}
+
+\begin{proposition}[Effective joint local invariant images]\label{prop:local-inv}
+Let $B = (\mathcal{A}_1, \dots, \mathcal{A}_s)$ be a finite tuple of Azumaya
+algebras of degrees $d_1, \dots, d_s$ on $X \subset \PP^N_k$, given by valid
+presentations $\mathcal{P}_1, \dots, \mathcal{P}_s$, and put
+$S(B) := \bigcup_{\nu=1}^s S(\mathcal{P}_\nu)$. For each $v \in S(B)$, define
+the joint local invariant image
+\begin{align*}
+  I_v(B) &:= \Bigl\{\bigl(\inv_v(\mathcal{A}_1(x_v)), \dots,
+             \inv_v(\mathcal{A}_s(x_v))\bigr) : x_v \in X(k_v)\Bigr\} \\
+         &\;\subseteq \prod_{\nu=1}^s \frac{1}{d_\nu}\ZZ/\ZZ.
+\end{align*}
+Then the finite subset $I_v(B)$ is effectively computable for every $v \in S(B)$.
+\end{proposition}
+
+\begin{proof}
+Since each $\mathcal{A}_\nu$ has degree $d_\nu$, its Brauer class is killed
+by $d_\nu$, so $\inv_v(\mathcal{A}_\nu(x_v)) \in \frac{1}{d_\nu}\ZZ/\ZZ$ for
+every $x_v \in X(k_v)$. It suffices to decide, for each fixed tuple
+$(r_1, \dots, r_s) \in \prod_{\nu=1}^s \frac{1}{d_\nu}\ZZ/\ZZ$, whether
+$(r_1, \dots, r_s) \in I_v(B)$.
+
+First, for each $\nu \in \{1, \dots, s\}$ and each $r_\nu \in \frac{1}{d_\nu}\ZZ/\ZZ$,
+we exhibit a central simple $k_v$-algebra $D_{\nu, r_\nu}$ of degree $d_\nu$
+and Hasse invariant $r_\nu$ whose structure constants are first-order definable
+over $(k_v, v)$:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Complex place ($k_v \cong \CC$):} $\Br(\CC) = 0$, so only
+        $r_\nu = 0$ can occur, with $D_{\nu, 0} = M_{d_\nu}(\CC)$.
+  \item \emph{Real place ($k_v \cong \RR$):} $\Br(\RR) \cong \frac{1}{2}\ZZ/\ZZ$,
+        so only $r_\nu \in \{0, 1/2\}$ can occur. Take
+        $D_{\nu, 0} = M_{d_\nu}(\RR)$; for $r_\nu = 1/2$, no degree-$d_\nu$
+        algebra exists if $d_\nu$ is odd, while for even $d_\nu$ we take
+        $D_{\nu, 1/2} = M_{d_\nu / 2}(\HH)$, where $\HH = (-1, -1)_\RR$ is
+        Hamilton's quaternions.
+  \item \emph{Finite place ($v \in M_k^0$):} Fix a computable uniformizer
+        $\pi_v \in k$ with $v(\pi_v) = 1$, and choose an irreducible monic
+        polynomial $\bar P_\nu \in \FF_v[T]$ of degree $d_\nu$ (found by finite
+        search over $\FF_v[T]$), lifting it to a monic polynomial
+        $P_\nu \in \OO_k[T]$. Then $L_{v, \nu} := k_v[T]/(P_\nu(T))$ is the
+        unique unramified extension of $k_v$ of degree $d_\nu$, with generator
+        $\alpha_\nu = T \bmod P_\nu$. Compute the explicit coefficients
+        $a_{0}, \dots, a_{d_\nu - 1} \in \OO_k$ such that
+        $\alpha_\nu^{q_v} = \sum_{j=0}^{d_\nu - 1} a_j \alpha_\nu^j$ in
+        $k[T]/(P_\nu)$. By Hensel's lemma (as $P'_\nu(\alpha_\nu)$ is a unit),
+        the arithmetic Frobenius $\sigma_\nu \in \Gal(L_{v, \nu}/k_v)$ is
+        uniquely determined by the element
+        $\beta_\nu = \sigma_\nu(\alpha_\nu) = \sum_{j=0}^{d_\nu - 1} c_{\nu, j} \alpha_\nu^j$
+        ($c_{\nu, j} \in k_v$) satisfying the existential first-order condition
+        \[
+          P_\nu(\beta_\nu) = 0 \text{ in } k_v[T]/(P_\nu)
+          \quad \wedge \quad
+          \bigwedge_{j=0}^{d_\nu - 1} v(c_{\nu, j} - a_j) > 0.
+        \]
+        Writing $r_\nu = m_\nu / d_\nu \pmod{\ZZ}$ with
+        $m_\nu \in \{0, \dots, d_\nu - 1\}$, the cyclic $k_v$-algebra
+        \begin{align*}
+          D_{\nu, r_\nu} &:= (L_{v, \nu}/k_v, \sigma_\nu, \pi_v^{m_\nu})
+          = \bigoplus_{t=0}^{d_\nu - 1} L_{v, \nu}\, u^t \\
+          &\qquad (u^{d_\nu} = \pi_v^{m_\nu},\; u \alpha_\nu = \beta_\nu u)
+        \end{align*}
+        is central simple of degree $d_\nu$ and has Hasse invariant
+        $\inv_v(D_{\nu, r_\nu}) = \frac{v(\pi_v^{m_\nu})}{d_\nu} = r_\nu \pmod{\ZZ}$
+        (in the standard normalization of~\cite[Ch.~XIII, \S3]{Serre1979}),
+        with structure constants in the $k_v$-basis $\{\alpha_\nu^j u^t\}$
+        given by explicit polynomials in $(c_{\nu, 0}, \dots, c_{\nu, d_\nu - 1})$
+        and $\pi_v$.
+\end{itemize}
+Because two central simple $k_v$-algebras of the same degree $d_\nu$ are
+isomorphic as $k_v$-algebras if and only if they have the same Brauer class
+(hence the same Hasse invariant), we have
+$\inv_v(\mathcal{A}_\nu(x_v)) = r_\nu \iff \mathcal{A}_\nu(x_v) \cong D_{\nu, r_\nu}$
+as $k_v$-algebras.
+
+Now let the cover of $\mathcal{P}_\nu$ be $\{D_+(f_{\nu, i})\}_{i=1}^{r_\nu^*}$.
+Then $(r_1, \dots, r_s) \in I_v(B)$ holds if and only if there exist
+$x = (x_0, \dots, x_N) \in k_v^{N+1}$, chart indices
+$(i_1, \dots, i_s) \in \prod_{\nu=1}^s \{1, \dots, r_\nu^*\}$, Frobenius
+parameters $c_{\nu, j} \in k_v$ (when $v \in M_k^0$), and invertible
+$d_\nu^2 \times d_\nu^2$ matrices $M_\nu \in \GL_{d_\nu^2}(k_v)$ such that:
+$F_1(x) = \dots = F_m(x) = 0$; $f_{\nu, i_\nu}(x) \neq 0$ for all $\nu$; the
+Frobenius conditions hold for each $\nu$; and each $M_\nu$ intertwines the
+evaluated structure constants $c_{\nu, i_\nu, ab}^c(x)$ of
+$\mathcal{A}_\nu(x)$ with those of $D_{\nu, r_\nu}$. Taking the finite
+disjunction over all chart tuples $(i_1, \dots, i_s)$ yields a single
+existential first-order sentence over $(k_v, v)$ with parameters in $k$, which
+is effectively decidable by Lemma~\ref{lem:macintyre}.
+\end{proof}
+
+\subsection{General Effective Brauer--Manin Semidecision and Proof of Theorem~\ref{thm:torsor-dec}}
+
+\begin{theorem}[Effective Brauer--Manin semidecision for smooth projective varieties]\label{thm:bm-semi}
+Let $X \subset \PP^N_k$ be a smooth projective geometrically integral variety
+over a number field $k$ given by homogeneous equations
+$F_1, \dots, F_m \in k[x_0, \dots, x_N]$. Then the condition
+$X(\AAk_k)^{\Br} = \emptyset$ is recursively enumerable (semidecidable), with
+an explicit finite certificate (either a place $v$ with $X(k_v) = \emptyset$ or
+a finite tuple $B = (\mathcal{A}_1, \dots, \mathcal{A}_s)$ of Azumaya algebras
+on $X$ with $X(\AAk_k)^B = \emptyset$).
+
+Moreover, for any class of varieties $\mathcal{C}$ in which the Brauer--Manin
+obstruction is the only obstruction to the Hasse principle
+($X(k) \neq \emptyset \iff X(\AAk_k)^{\Br} \neq \emptyset$), there is a
+terminating equation-only algorithm deciding $X(k) \neq \emptyset$ for all
+$X \in \mathcal{C}$.
+\end{theorem}
+
+\begin{proof}
+First run Proposition~\ref{prop:adelic} to decide $X(\AAk_k) \neq \emptyset$.
+If $X(\AAk_k) = \emptyset$, halt immediately with the obstructing place $v$.
+
+Assume now that $X(\AAk_k) \neq \emptyset$. By Lemma~\ref{lem:az-enum}(b), we
+can recursively enumerate all finite tuples
+$B = (\mathcal{P}_1, \dots, \mathcal{P}_s)$ ($s \ge 1$) of valid Zariski-local
+Azumaya presentations on $X$. For each tuple $B$ of degrees $(d_1, \dots, d_s)$,
+compute $S(B) = \bigcup_{\nu=1}^s S(\mathcal{P}_\nu)$ (Lemma~\ref{lem:S-az})
+and the finite subsets
+$I_v(B) \subseteq G(B) := \prod_{\nu=1}^s \frac{1}{d_\nu}\ZZ/\ZZ$ for every
+$v \in S(B)$ (Proposition~\ref{prop:local-inv}). Because $X(k_v) \neq \emptyset$
+for all $v \in M_k$ and $\inv_v(\mathcal{A}_\nu(x_v)) = 0$ for all
+$v \notin S(B)$ (Lemma~\ref{lem:S-az}), an adelic point $(x_v) \in X(\AAk_k)$
+satisfies $\sum_{v \in M_k} \inv_v(\mathcal{A}_\nu(x_v)) = 0$ for all
+$\nu = 1, \dots, s$ if and only if the tuple
+$(\inv_v(\mathcal{A}_\nu(x_v)))_{v \in S(B)}$ sums to $0 \in G(B)$. Thus
+\begin{equation}\label{eq:minkowski}
+  X(\AAk_k)^B = \emptyset
+  \iff
+  0 \notin \sum_{v \in S(B)} I_v(B) \subseteq \prod_{\nu=1}^s \frac{1}{d_\nu}\ZZ/\ZZ,
+\end{equation}
+where the right-hand side is a finite Minkowski sum in a finite abelian group
+(formally verified in Lean~4 in Theorem~\texttt{minkowski\_iff\_exists\_tuple}
+and \texttt{bm\_emptiness\_of\_zero\_not\_mem}). If $0 \notin \sum_{v \in S(B)} I_v(B)$,
+halt and output the certificate $B$.
+
+We verify completeness of this semidecision procedure. For each
+$\beta \in \Br(X)$, local evaluation $\ev_\beta : X(\AAk_k) \to \QQ/\ZZ$ is
+continuous (locally constant on $X(k_v)$ for all $v$ and zero outside finitely
+many places), so $X(\AAk_k)^\beta = \ev_\beta^{-1}(0)$ is closed in the
+compact space $X(\AAk_k) = \prod_{v \in M_k} X(k_v)$. Hence if
+$X(\AAk_k)^{\Br} = \bigcap_{\beta \in \Br(X)} X(\AAk_k)^\beta = \emptyset$,
+compactness yields a \emph{finite} subset $\{\beta_1, \dots, \beta_s\} \subset \Br(X)$
+with $\bigcap_{\nu=1}^s X(\AAk_k)^{\beta_\nu} = \emptyset$. By
+Lemma~\ref{lem:az-enum}(a), each $\beta_\nu$ is represented by an Azumaya
+algebra $\mathcal{A}_\nu$ with a valid presentation $\mathcal{P}_\nu$, so the
+tuple $B = (\mathcal{P}_1, \dots, \mathcal{P}_s)$ eventually appears in the
+enumeration and triggers the Minkowski-sum stopping test~\eqref{eq:minkowski}.
+
+Finally, for any class $\mathcal{C}$ satisfying
+$X(k) \neq \emptyset \iff X(\AAk_k)^{\Br} \neq \emptyset$, dovetailing the
+YES-thread (enumerating $P \in \PP^N(k)$ by Weil height and checking
+$F_1(P) = \dots = F_m(P) = 0$) against the NO-thread above yields a terminating
+decision procedure (cf.\ the Lean~4 theorem \texttt{two\_sided\_dovetailing}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:torsor-dec}]
+Under Hypothesis~\ref{hyp:F}, for every torsor $T$ under an abelian variety
+$A/k$, Manin's comparison between the Brauer--Manin pairing and the
+Cassels--Tate pairing~\cite{Manin1971} (see~\cite[Proposition~30.3 and Corollary~1.10]{Sha26})
+implies that $T(k) \neq \emptyset \iff T(\AAk_k)^{\Br} \neq \emptyset$. More
+precisely, whenever $T(\AAk_k) \neq \emptyset$ and $T(k) = \emptyset$ (so $T$
+has period $m > 1$ in $\Sha(A/k)$), taking $n = \exp(\Sha(A/k))$ produces a
+\emph{single} algebraic, locally constant class $\beta \in \Br_1(T)[n]$ with
+$\sum_{v \in M_k} \inv_v(\beta(t_v)) = 1/m \neq 0$ for every
+$t \in T(\AAk_k)$. Therefore, in Theorem~\ref{thm:bm-semi} it already suffices
+to enumerate \emph{single} Azumaya algebras ($s = 1$) in the NO-thread. Since
+Theorem~\ref{thm:bm-semi} takes only $(k, F_1, \dots, F_m)$ as input, part~(a)
+follows immediately.
+
+For part~(b), given $(k, F_1, \dots, F_m)$ defining $C \subset \PP^N_k$, we
+compute the Hilbert polynomial $P_C(t)$ via Gr\"obner bases, verifying
+$\dim C = 1$ and arithmetic genus $p_a(C) = 1 - P_C(0) = 1$; we test smoothness
+via the Jacobian Nullstellensatz criterion and geometric connectedness via the
+linear system $\dim_k H^0(C, \OO_C) = 1$ of Proposition~\ref{prop:bad-places}(3).
+Every smooth projective geometrically integral curve $C/k$ of genus~$1$ is a
+torsor under its Jacobian $E = \Jac(C)$ (an elliptic curve over $k$), so
+part~(a) decides $C(k) \neq \emptyset$ uniformly across all genus-$1$ curves
+over all number fields $k$.
+\end{proof}
+
+% ============================================================================
+\section{Universal $L$-Function-Free Mordell--Weil and $\Sha[\ell^\infty]$ Algorithm}\label{sec:mw-sha}
+% ============================================================================
+
+We now prove Theorem~\ref{thm:universal-mw-sha}. Throughout this section, $k$
+is a number field and $A \subset \PP^N_k$ is an abelian variety of dimension
+$g \ge 1$ given by homogeneous defining equations together with an explicit
+origin $O \in A(k)$ and explicit rational-map presentations (finite Zariski
+open covers of tuples of homogeneous polynomials) for $+ : A \times A \to A$
+and $[-1] : A \to A$.
+
+\subsection{Effective Computation of $\Sel_{\ell^j}(A/k)$ and Transition Maps}
+
+\begin{proposition}[Effective Selmer groups and transition maps]\label{prop:selmer-eff}
+For every $A/k$ as above, every prime $\ell$, and every integer $j \ge 1$, the
+finite abelian group $\Sel_{\ell^j}(A/k)$ is effectively computable. Moreover,
+for $1 \le j \le j'$ the natural transition homomorphism
+$\phi_{j', j} : \Sel_{\ell^{j'}}(A/k) \to \Sel_{\ell^j}(A/k)$ (induced by
+$[\ell^{j' - j}] : A[\ell^{j'}] \to A[\ell^j]$) and, for any given rational
+point $P \in A(k)$, its Kummer image $\delta_{\ell^j}(P) \in \Sel_{\ell^j}(A/k)$
+are effectively computable.
+\end{proposition}
+
+\begin{proof}
+Set $n := \ell^j$. Composing the explicit addition and inversion maps produces
+an explicit morphism $[n] : A \to A$. We proceed in four effective steps.
+
+\medskip
+\noindent\textbf{Step 1: Torsion splitting field and unramified locus $S$.}
+Since $\operatorname{char} k = 0$, the scheme $A[n] = [n]^{-1}(O) \subset A$ is
+finite \'etale of degree $n^{2g}$ over $k$. Computing a Gr\"obner basis of the
+zero-dimensional ideal cutting out $A[n]$ (and applying univariate elimination
+/ Shape Lemma) yields the splitting field $K = k(A[n])$, all $n^{2g}$
+coordinates of $A[n](K)$, the group table identifying
+$A[n](K) \cong (\ZZ/n\ZZ)^{2g}$, and the action of $\Gal(K/k)$. Adjoining a
+primitive $n$-th root of unity $\zeta_n$ yields the finite Galois extension
+$L := K(\mu_n)/k$ with explicitly computable Galois group $G := \Gal(L/k)$ and
+explicit $G$-action on $A[n](L)$.
+
+Let $S \subset M_k$ be the finite computable set of places consisting of:
+\begin{itemize}[leftmargin=2em]
+  \item $M_k^\infty$ and all finite places of $k$ dividing $n$;
+  \item all finite places of $k$ ramified in $L/k$ (dividing $\operatorname{Disc}(L/k)$);
+  \item $S_{\mathrm{bad}}$ from Proposition~\ref{prop:bad-places}, together
+        with all finite places dividing any denominator in the explicit
+        presentations of $(A, O, +, [-1])$, in the Nullstellensatz cover
+        certificates showing that the Zariski-local presentations of
+        $+ : A \times A \to A$ and $[-1] : A \to A$ extend to everywhere-defined
+        morphisms on $\mathcal{A}_{\OO_{k_v}}$ (with $O \in \mathcal{A}(\OO_{k_v})$),
+        and in the group-law / associativity / identity / inverse polynomial
+        identities.
+\end{itemize}
+For every $v \notin S$, $\mathcal{A}_{\OO_{k_v}}$ is a smooth proper group
+scheme (an abelian scheme) over $\OO_{k_v}$ and $v \nmid n$. Consequently,
+multiplication by $n$ gives an exact sequence of \'etale sheaves
+$0 \to \mathcal{A}[n] \to \mathcal{A} \xrightarrow{[n]} \mathcal{A} \to 0$ over
+$\Spec \OO_{k_v}$ with $\mathcal{A}[n]$ finite \'etale. By Lang's theorem,
+$H^1(\FF_v, \mathcal{A}_{\FF_v}) = 0$, whence by Hensel's lemma / smoothness
+$H^1_{\text{\'et}}(\OO_{k_v}, \mathcal{A}) \cong H^1(\FF_v, \mathcal{A}_{\FF_v}) = 0$
+(see~\cite[Ch.~III, Rem.~3.11]{Milne1980}). Since
+$\mathcal{A}(\OO_{k_v}) = A(k_v)$ by properness, the local Kummer map at
+$v \notin S$ satisfies
+\[
+  \im\bigl(\delta_v : A(k_v)/nA(k_v) \to H^1(k_v, A[n])\bigr)
+  = H^1_{\text{\'et}}(\OO_{k_v}, \mathcal{A}[n])
+  = H^1_{\mathrm{ur}}(k_v, A[n]).
+\]
+In particular, $\Sel_n(A/k) \subseteq H^1(G_{k, S}, A[n])$, where
+$G_{k, S} := \Gal(k_S / k)$ is the Galois group of the maximal extension of $k$
+unramified outside $S$, and $c \in H^1(G_{k, S}, A[n])$ lies in $\Sel_n(A/k)$
+if and only if $\res_v(c) \in \im(\delta_v)$ for every $v \in S$.
+
+\medskip
+\noindent\textbf{Step 2: Single maximal finite Kummer extension $M_{\max}/k$.}
+Let $S_L$ be the set of places of $L$ lying above $S$. Because $L$ contains
+$\mu_n$ and all of $A[n]$, choosing a $\ZZ/n\ZZ$-basis of $A[n](L)$ identifies
+$A[n] \cong \mu_n^{2g}$ as $G_{L, S_L}$-modules, where
+$G_{L, S_L} := \Gal(k_S/L) \triangleleft G_{k, S}$ has quotient
+$G_{k, S}/G_{L, S_L} = G$. By Kummer theory,
+\[
+  H^1(G_{L, S_L}, A[n]) \cong L(S_L, n)^{2g},
+\]
+where $L(S_L, n) := \{x \in L^\times / (L^\times)^n : n \mid v_w(x) \text{ for all } w \notin S_L\}$
+is a finite abelian group effectively computable from the class group $\Cl(L)$
+and $S_L$-unit group $\OO_{L, S_L}^\times$~\cite{Cohen1993}. Let
+$b_1, \dots, b_t \in L^\times$ be explicit representatives generating the
+finite $G$-stable subgroup $L(S_L, n)$, and form the compositum
+\[
+  M_{\max} := L(b_1^{1/n}, \dots, b_t^{1/n}) \subset k_S.
+\]
+Since $L(S_L, n)$ is $G$-stable, $M_{\max}/k$ is a \emph{finite Galois
+extension} unramified outside $S$ whose defining polynomial over $k$ and finite
+Galois group $\Gamma := \Gal(M_{\max}/k)$ (with normal subgroup
+$H := \Gal(M_{\max}/L) \triangleleft \Gamma$ and $\Gamma / H = G$) are
+effectively computable.
+
+We claim that inflation induces an isomorphism
+\begin{equation}\label{eq:five-lemma}
+  \operatorname{inf} : H^1(\Gamma, A[n]) \xrightarrow{\;\sim\;} H^1(G_{k, S}, A[n]).
+\end{equation}
+Indeed, comparing the inflation--restriction exact sequences for
+$1 \to H \to \Gamma \to G \to 1$ and
+$1 \to G_{L, S_L} \to G_{k, S} \to G \to 1$ yields the commutative diagram
+\[
+  \begin{array}{ccccccc}
+  0 \to & H^1(G, A[n]) & \to & H^1(\Gamma, A[n]) & \to & H^1(H, A[n])^G & \to H^2(G, A[n]) \\
+        & \downarrow{\scriptstyle\mathrm{id}} & & \downarrow{\scriptstyle\operatorname{inf}} & & \downarrow{\scriptstyle\sim} & \downarrow{\scriptstyle\mathrm{id}} \\
+  0 \to & H^1(G, A[n]) & \to & H^1(G_{k, S}, A[n]) & \to & H^1(G_{L, S_L}, A[n])^G & \to H^2(G, A[n]).
+  \end{array}
+\]
+By construction, $M_{\max}$ is the maximal abelian extension of $L$ of exponent
+dividing $n$ unramified outside $S_L$, so every continuous homomorphism
+$G_{L, S_L} \to A[n] \cong (\ZZ/n\ZZ)^{2g}$ factors uniquely through
+$H = \Gal(M_{\max}/L)$; hence $H^1(H, A[n]) \to H^1(G_{L, S_L}, A[n])$ is an
+isomorphism. By the Five Lemma, \eqref{eq:five-lemma} is an isomorphism. Thus
+$H^1(G_{k, S}, A[n]) = Z^1(\Gamma, A[n]) / B^1(\Gamma, A[n])$ is computed by
+finite linear algebra over $\ZZ/n\ZZ$, and every cohomology class
+$c \in H^1(G_{k, S}, A[n])$ is given by an explicit $1$-cocycle
+$\xi : \Gamma \to A[n](M_{\max})$.
+
+\medskip
+\noindent\textbf{Step 3: Three-line first-order local Kummer test.}
+Fix $c \in H^1(\Gamma, A[n])$ represented by $\xi \in Z^1(\Gamma, A[n])$, and
+fix $v \in S$. Factoring the defining polynomial of $M_{\max}/k$ over $k_v$
+selects a place $w \mid v$ of $M_{\max}$, the local extension
+$M_w := (M_{\max})_w / k_v$, and its decomposition group
+$\Gamma_w = \Gal(M_w / k_v) \subseteq \Gamma$. We claim that
+\begin{equation}\label{eq:local-kummer}
+\begin{split}
+  \res_v(c) &\in \im\bigl(\delta_v : A(k_v)/nA(k_v) \to H^1(k_v, A[n])\bigr) \\
+  &\iff
+  \exists Q \in A(M_w)\;\forall \sigma \in \Gamma_w,\; \sigma(Q) - Q = \xi(\sigma).
+\end{split}
+\end{equation}
+\emph{Proof of~\eqref{eq:local-kummer}:}
+$(\Leftarrow)$ If $Q \in A(M_w)$ satisfies $\sigma(Q) - Q = \xi(\sigma)$ for
+all $\sigma \in \Gamma_w$, then since $\xi(\sigma) \in A[n]$ we have
+$\sigma([n]Q) - [n]Q = [n]\xi(\sigma) = O$ for all $\sigma \in \Gamma_w$, so
+$P := [n]Q \in A(k_v)$. Moreover, for every $\tau \in \Gal(\bar k_v / k_v)$ with
+image $\bar\tau \in \Gamma_w$, $\tau(Q) - Q = \bar\tau(Q) - Q = \xi(\bar\tau)$,
+so the Kummer cocycle $\delta_v(P)$ equals $\res_v(\xi)$ verbatim.
+
+$(\Rightarrow)$ Conversely, if $\res_v(c) = \delta_v(P)$ for some $P \in A(k_v)$,
+choose $Q_0 \in A(\bar k_v)$ with $[n]Q_0 = P$. Because the cocycle
+$\tau \mapsto \tau(Q_0) - Q_0$ is cohomologous to $\res_v(\xi)$ in
+$H^1(k_v, A[n])$, there exists $T \in A[n](\bar k_v)$ such that
+$\tau(Q_0) - Q_0 = \res_v(\xi)(\tau) + (\tau(T) - T)$ for all
+$\tau \in \Gal(\bar k_v / k_v)$. Setting $Q := Q_0 - T \in A(\bar k_v)$ gives
+$\tau(Q) - Q = \res_v(\xi)(\tau)$ for all $\tau \in \Gal(\bar k_v / k_v)$.
+Since $\res_v(\xi)$ is inflated from $\Gamma_w = \Gal(M_w/k_v)$, every
+$\tau \in \Gal(\bar k_v / M_w)$ satisfies $\tau(Q) = Q$, whence $Q \in A(M_w)$
+by Galois theory, and $\sigma(Q) - Q = \xi(\sigma)$ for all $\sigma \in \Gamma_w$.
+
+Identifying $M_w \cong k_v^{[M_w : k_v]}$ via an explicit $k_v$-basis, the
+right-hand side of~\eqref{eq:local-kummer} is an existential first-order
+sentence over $k_v$ (using the explicit homogeneous polynomials defining $A$
+and its group law), which is effectively decidable by Lemma~\ref{lem:macintyre}.
+Testing all $c \in H^1(\Gamma, A[n])$ and all $v \in S$ computes the exact
+subgroup $\Sel_n(A/k) \subseteq H^1(\Gamma, A[n])$.
+
+\medskip
+\noindent\textbf{Step 4: Transition maps and Kummer images.}
+For $j' \ge j$, enlarging $S$ to a common bad-place set for $n' = \ell^{j'}$
+gives $M_{\max}(n) \subseteq M_{\max}(n')$ with $\Gamma_{n'} \twoheadrightarrow \Gamma_n$.
+The transition map $\phi_{j', j} : \Sel_{n'}(A/k) \to \Sel_n(A/k)$ is induced
+on $1$-cocycles by post-composition with $[\ell^{j'-j}] : A[n'] \to A[n]$
+followed by the isomorphism $H^1(\Gamma_{n'}, A[n]) \cong H^1(\Gamma_n, A[n])$,
+which is finite linear algebra over $\ZZ/n\ZZ$.
+
+Finally, given $P \in A(k)$, let $Q_0 \in A(\bar k)$ be any solution of
+$[n]Q_0 = P$. Its Kummer cocycle $\tau \mapsto \tau(Q_0) - Q_0$ defines a class
+in $H^1(G_{k, S}, A[n])$, which by~\eqref{eq:five-lemma} is cohomologous to the
+inflation of some $\xi \in Z^1(\Gamma, A[n])$. Hence there exists
+$T \in A[n](\bar k)$ such that $Q := Q_0 - T$ satisfies
+$\tau(Q) - Q = \operatorname{inf}(\xi)(\tau)$ for all $\tau \in \Gal(\bar k/k)$.
+In particular, $\Gal(\bar k / M_{\max})$ fixes $Q$, so $Q \in A(M_{\max})$
+(and since $A[n](\bar k) = A[n](L) \subseteq A(M_{\max})$, every solution of
+$[n]Q' = P$ lies in $A(M_{\max})$). Solving $[n]Q = P$ inside $A(M_{\max})$ via
+Gr\"obner bases over $M_{\max}$ therefore yields the explicit $1$-cocycle
+$\sigma \mapsto \sigma(Q) - Q \in Z^1(\Gamma, A[n])$ representing
+$\delta_n(P) \in \Sel_n(A/k)$.
+\end{proof}
+
+\subsection{Two-Sided Stabilization and Exact $\Sha(A/k)[\ell^\infty]$ Extraction}
+
+For any positive integer $m$, the Kummer exact sequence yields the fundamental
+short exact sequence
+\begin{equation}\label{eq:kummer-ses}
+  0 \longrightarrow A(k)/mA(k) \xrightarrow{\;\delta_m\;} \Sel_m(A/k)
+    \xrightarrow{\;\pi_m\;} \Sha(A/k)[m] \longrightarrow 0.
+\end{equation}
+We recall and apply the stabilization criterion of~\cite[Corollary~30.1]{Sha26}
+(which holds unconditionally as pure algebra in the Kummer tower, with
+termination guaranteed by finiteness of $\Sha(A/k)[\ell^\infty]$).
+
+\begin{proposition}[Two-sided stabilization and exact ${\Sha[\ell^\infty]}$ extraction]\label{prop:stabilization}
+Let $A/k$ be an abelian variety, $\ell$ a prime, and
+$G := \Sha(A/k)[\ell^\infty]$. For integers $t \ge 0$ and $k_0 \ge 0$:
+\begin{itemize}[leftmargin=2em]
+  \item let $L_t \subseteq \Sel_\ell(A/k)$ be the subgroup generated by the
+        Kummer images $\delta_\ell(P)$ of the first $t$ rational points in an
+        effective enumeration of $A(k)$;
+  \item let $U_{k_0} := \im\bigl(\phi_{k_0 + 1, 1} : \Sel_{\ell^{k_0 + 1}}(A/k) \to \Sel_\ell(A/k)\bigr)$.
+\end{itemize}
+Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For every $j \ge 1$ and $h \ge 0$, the image
+        $\im\bigl(\phi_{j+h, j} : \Sel_{\ell^{j+h}}(A/k) \to \Sel_{\ell^j}(A/k)\bigr)$
+        is the full preimage under $\pi_{\ell^j}$ of $(\ell^h G)[\ell^j]$.
+  \item For all $t, k_0 \ge 0$, one has
+        $L_t \subseteq \im(\delta_\ell) \subseteq U_{k_0}$. Moreover,
+        \[
+          L_t = U_{k_0}
+          \iff
+          \bigl(L_t = \im(\delta_\ell) \;\wedge\; \exp(G) \mid \ell^{k_0}\bigr).
+        \]
+  \item Under Hypothesis~\ref{hyp:F}, dovetailing $t$ and $k_0$ terminates at
+        some $(t, k_0)$ with $L_t = U_{k_0}$. Upon termination, setting
+        $k_* := \max\{1, k_0\}$ gives a canonical isomorphism of finite abelian
+        groups
+        \begin{equation}\label{eq:sha-quot}
+        \begin{split}
+          \Sha(A/k)[\ell^\infty] &= \Sha(A/k)[\ell^{k_*}] \\
+          &\cong \Sel_{\ell^{k_*}}(A/k) \big/
+            \im\bigl(\Sel_{\ell^{2k_*}}(A/k) \to \Sel_{\ell^{k_*}}(A/k)\bigr),
+        \end{split}
+        \end{equation}
+        and the first $t$ enumerated points generate $A(k)/\ell A(k)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) is \cite[Corollary~30.1]{Sha26}: the transition map
+$\phi_{j+h, j}$ restricts on the left of~\eqref{eq:kummer-ses} to the
+surjective reduction $A(k)/\ell^{j+h}A(k) \twoheadrightarrow A(k)/\ell^j A(k)$
+and induces multiplication by $\ell^h : G[\ell^{j+h}] \to G[\ell^j]$ on the
+right. Because reduction is surjective, $\im(\phi_{j+h, j})$ is the full
+preimage under $\pi_{\ell^j}$ of $\ell^h(G[\ell^{j+h}]) = (\ell^h G)[\ell^j]$.
+
+For~(b), clearly $L_t \subseteq \im(\delta_\ell) \subseteq U_{k_0}$. If
+$\exp(G) \mid \ell^{k_0}$, then $\ell^{k_0} G = 0$, so
+$U_{k_0} = \pi_\ell^{-1}(0) = \im(\delta_\ell)$ by~(a). Conversely, if
+$\exp(G) \nmid \ell^{k_0}$, then since $G$ is an $\ell$-primary torsion group
+there exists $g \in G$ with $\ell^{k_0} g \neq 0$; taking an appropriate
+$\ell$-power multiple of $g$ produces $g' \in G[\ell^{k_0 + 1}]$ with
+$\ell^{k_0} g' \neq 0$, whence $\ell^{k_0} g' \in (\ell^{k_0} G)[\ell] \setminus \{0\}$
+and $U_{k_0} \supsetneq \im(\delta_\ell)$ by~(a). Thus
+$U_{k_0} = \im(\delta_\ell) \iff \exp(G) \mid \ell^{k_0}$, and sandwiching
+$L_t \subseteq \im(\delta_\ell) \subseteq U_{k_0}$ yields~(b).
+
+For~(c), $A(k)/\ell A(k)$ is finite by the weak Mordell--Weil theorem, so
+$L_t = \im(\delta_\ell)$ for all sufficiently large $t$; under
+Hypothesis~\ref{hyp:F}, $G = \Sha(A/k)[\ell^\infty]$ is finite, so
+$\exp(G) \mid \ell^{k_0}$ for all sufficiently large $k_0$. Thus dovetailing
+$t, k_0$ must halt with $L_t = U_{k_0}$ (all parts~(a)--(c) are formally
+verified in Lean~4 in Theorems~\texttt{cor30\_1\_image\_preimage},
+\texttt{cor30\_1\_stabilization\_iff}, \texttt{cor30\_1\_two\_sided\_stopping},
+\texttt{cor30\_1\_termination}, and \texttt{exact\_sha\_extraction}). At
+$k_* = \max\{1, k_0\}$, $\exp(G) \mid \ell^{k_*}$, so
+$\pi_{\ell^{k_*}} : \Sel_{\ell^{k_*}}(A/k) \to G[\ell^{k_*}] = G$ is
+surjective onto all of $G$, and applying~(a) with $(j, h) = (k_*, k_*)$ shows
+$\ker(\pi_{\ell^{k_*}}) = \im(\delta_{\ell^{k_*}}) = \im(\phi_{2k_*, k_*})$.
+The First Isomorphism Theorem yields~\eqref{eq:sha-quot}.
+\end{proof}
+
+\subsection{Effective Symmetric Embedding, Height Bounds, and Infinite Descent}
+
+Proposition~\ref{prop:stabilization} at $\ell = 2$ yields explicit points
+$Q_1, \dots, Q_s \in A(k)$ generating $A(k)/2A(k)$. To pass from
+$A(k)/2A(k)$ to the full Mordell--Weil group $A(k)$ without assuming projective
+normality of the input embedding $A \subset \PP^N_k$, we construct an explicit
+symmetric very ample embedding and compute an effective duplication height
+constant $C_A$.
+
+\begin{proposition}[Effective symmetric height comparison]\label{prop:height-const}
+Let $A \subset \PP^N_k$ be an abelian variety given by homogeneous equations
+and explicit group-law morphisms $+, [-1]$. There is a terminating algorithm
+computing a closed embedding $\iota : A \hookrightarrow \PP^M_k$ with symmetric
+hyperplane bundle $\mathcal{M} = \iota^*\OO_{\PP^M}(1) \cong [-1]^*\mathcal{M}$
+and an explicit rational constant $C_A > 0$ such that the absolute logarithmic
+Weil height $h(P) := h_{\PP^M}(\iota(P))$ satisfies
+\begin{equation}\label{eq:dup-height}
+  \bigl|h([2]P) - 4 h(P)\bigr| \le C_A \qquad \text{for all } P \in A(\bar k).
+\end{equation}
+Consequently, the N\'eron--Tate canonical height
+$\hhat(P) := \lim_{m \to \infty} 4^{-m} h([2^m]P)$ is a positive-definite
+quadratic form on $A(k) \otimes_\ZZ \RR$ satisfying
+\begin{equation}\label{eq:nt-approx}
+  \bigl|\hhat(P) - 4^{-m} h([2^m]P)\bigr| \le \frac{C_A}{3 \cdot 4^m}
+  \qquad (m \ge 0,\; P \in A(\bar k)).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $\mathcal{L} = \OO_A(1)$ be the hyperplane bundle of the input embedding
+$A \subset \PP^N_k$. Define $\iota : A \hookrightarrow \PP^N_k \times \PP^N_k \hookrightarrow \PP^M_k$
+($M = N^2 + 2N$) as the composition of $P \mapsto (P, [-1]P)$ with the Segre
+embedding. Then $\iota$ is an explicitly computable closed embedding whose
+hyperplane bundle $\mathcal{M} := \iota^*\OO_{\PP^M}(1) = \mathcal{L} \otimes [-1]^*\mathcal{L}$
+is symmetric ($[-1]^*\mathcal{M} \cong \mathcal{M}$) and very ample. Replacing
+$A \subset \PP^N_k$ by $\iota(A) \subset \PP^M_k$ with its \emph{saturated}
+homogeneous vanishing ideal $I_A := I(\iota(A)) \subset k[z_0, \dots, z_M]$
+(computed via Gr\"obner-basis saturation),
+the theorem of the cube~\cite[\S6, Cor.~3]{Mumford1974} yields an isomorphism
+$\theta : \mathcal{M}^{\otimes 4} \xrightarrow{\sim} [2]^*\mathcal{M}$.
+
+Let $s_0, \dots, s_M \in H^0(A, \mathcal{M})$ be the coordinate sections
+$z_0, \dots, z_M$, and set $t_j := \theta^{-1}([2]^* s_j) \in H^0(A, \mathcal{M}^{\otimes 4})$.
+Then $t_0, \dots, t_M$ have no common zero on $A$ and satisfy
+$[2](P) = [t_0(P) : \dots : t_M(P)]$ for all $P \in A$. By Serre's theorem, for
+sufficiently large $e \ge 0$ the global sections $H^0(\PP^M, \OO(e))$ generate
+$\mathcal{M}^{\otimes e}$ and $H^0(\PP^M, \OO(e+4)) \to H^0(A, \mathcal{M}^{\otimes(e+4)})$
+is surjective. Choosing homogeneous polynomials $Q_1, \dots, Q_s \in k[z_0, \dots, z_M]_e$
+with no common zero on $A$ and lifting each $Q_\beta t_j$ to a homogeneous
+polynomial $P_{\beta, j} \in k[z_0, \dots, z_M]_{e+4}$ gives finite systems
+$\{Q_\beta\}_{\beta=1}^s$ and $\{P_{\beta, j}\}_{\beta=1, \dots, s;\; 0 \le j \le M}$
+satisfying:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $\{Q_\beta\}$ and $\{P_{\beta, j}\}$ each have no common zero on $A$,
+        witnessed by integers $L_1 \ge e + 4$, $L_2 \ge e$ and explicit
+        homogeneous polynomials $U_{i, \beta, j}$ of degree $L_1 - e - 4$ and
+        $V_{i, \beta}$ of degree $L_2 - e$ satisfying the Nullstellensatz
+        identities
+        \begin{equation}\label{eq:height-null}
+        \begin{split}
+          z_i^{L_1} &\equiv \sum_{\beta, j} U_{i, \beta, j} P_{\beta, j} \pmod{I_A}, \\
+          z_i^{L_2} &\equiv \sum_{\beta} V_{i, \beta} Q_{\beta} \pmod{I_A}
+          \qquad (0 \le i \le M);
+        \end{split}
+        \end{equation}
+  \item $P_{\beta, j} Q_\gamma \equiv P_{\gamma, j} Q_\beta \pmod{I_A}$ for all
+        $\beta, \gamma, j$;
+  \item on each chart where the given presentation of $[2]$ is represented by
+        $(G^{(\alpha)}_0, \dots, G^{(\alpha)}_M)$, one has
+        $P_{\beta, j} G^{(\alpha)}_\ell \equiv P_{\beta, \ell} G^{(\alpha)}_j \pmod{I_A}$
+        for all $\alpha, \beta, j, \ell$.
+\end{enumerate}
+Since such tuples $(e, \{Q_\beta\}, \{P_{\beta, j}\})$ and polynomial
+certificates exist and every identity is checkable by Gr\"obner bases modulo
+$I_A$, a bounded enumeration over $e = 0, 1, 2, \dots$ finds one in finite
+time.
+
+We now derive the explicit constant $C_A$ from the certified tuple. Fix any
+$P = [z_0 : \dots : z_M] \in A(\bar k)$ (defined over a finite extension $K/k$).
+By~\textup{(1)}, there exists $\beta_1$ with $Q_{\beta_1}(z) \neq 0$. Put
+$y_j := P_{\beta_1, j}(z)/Q_{\beta_1}(z) \in K$. By~\textup{(2)},
+$P_{\beta, j}(z) = Q_\beta(z) y_j$ for \emph{every} $\beta$ and $j$, so not all
+$y_j$ vanish (else every $P_{\beta, j}(z) = 0$, contradicting~\textup{(1)}),
+and by~\textup{(3)}, $[y_0 : \dots : y_M] = [2](P)$. Consequently, at every
+place $v \in M_K$ (normalized with local weight $r_v = [K_v : \QQ_v]/[K : \QQ]$),
+\[
+  \|P(z)\|_v := \max_{\beta, j} |P_{\beta, j}(z)|_v
+  = \Bigl(\max_\beta |Q_\beta(z)|_v\Bigr) \cdot \Bigl(\max_j |y_j|_v\Bigr)
+  = \|Q(z)\|_v \cdot \|y\|_v.
+\]
+Taking $\sum_{v \in M_K} r_v \log(\cdot)$ gives the exact identity
+\[
+  h([2]P) = \sum_{v \in M_K} r_v \log \|P(z)\|_v - \sum_{v \in M_K} r_v \log \|Q(z)\|_v.
+\]
+On the other hand, we compute explicit constants $C_1, C_2 > 0$ directly from
+the coefficients of $P_{\beta, j}$, $Q_\beta$, and the Nullstellensatz
+certificates~\eqref{eq:height-null} (cf.~\cite[Theorem~B.2.5]{HindrySilverman2000}).
+Write $M_P$ (resp.\ $M_Q$) for the maximum number of monomials in any
+$P_{\beta, j}$ (resp.\ $Q_\beta$), and for each place $v \in M_K$ let
+$\|P_{\mathrm{coeff}}\|_v$ denote the maximum $v$-adic absolute value of all
+coefficients of the polynomials $P_{\beta, j}$ (and similarly for
+$Q_\beta, U_{i, \beta, j}, V_{i, \beta}$). At every $v \in M_K$ (putting
+$\epsilon_v = 1$ for $v \mid \infty$ and $\epsilon_v = 0$ for $v \nmid \infty$),
+the triangle inequality gives
+\[
+  \|P(z)\|_v \le M_P^{\epsilon_v} \|P_{\mathrm{coeff}}\|_v\, \|z\|_v^{e+4},
+\]
+while~\eqref{eq:height-null} gives for every $0 \le i \le M$
+\[
+  |z_i|_v^{L_1} \le \bigl(s(M+1) M_U\bigr)^{\epsilon_v} \|U_{\mathrm{coeff}}\|_v\, \|z\|_v^{L_1 - e - 4} \|P(z)\|_v,
+\]
+where $M_U$ is the maximum number of monomials in any $U_{i, \beta, j}$. Taking
+the maximum over $i$, dividing by $\|z\|_v^{L_1 - e - 4}$, and summing
+$r_v \log(\cdot)$ over $v \in M_K$ yields an explicit computable rational
+constant $C_1 > 0$ (and identically $C_2 > 0$ from $Q_\beta$ and $V_{i, \beta}$)
+such that
+\begin{align*}
+  \Bigl|\sum_{v \in M_K} r_v \log\|P(z)\|_v - (e+4) h(P)\Bigr| &\le C_1, \\
+  \Bigl|\sum_{v \in M_K} r_v \log\|Q(z)\|_v - e\, h(P)\Bigr| &\le C_2.
+\end{align*}
+Subtracting yields~\eqref{eq:dup-height} with $C_A := C_1 + C_2$. Telescoping
+$|4^{-m-1} h([2^{m+1}]P) - 4^{-m} h([2^m]P)| \le C_A / 4^{m+1}$ gives
+\eqref{eq:nt-approx}. Since $\mathcal{M}$ is symmetric and ample, $\hhat$ is
+quadratic and positive definite on $A(k) \otimes_\ZZ \RR$ by N\'eron--Tate
+theory~\cite[Theorem~B.5.1]{HindrySilverman2000}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:universal-mw-sha}]
+Given $(k, A, O, +, [-1])$ and a prime $\ell$:
+
+\medskip
+\noindent\textbf{Part~(a): Exact $\Sha(A/k)[\ell^\infty]$.}
+Run the two-sided dovetailed search of Proposition~\ref{prop:stabilization} at
+the given prime $\ell$, computing $\Sel_{\ell^j}(A/k)$, transition maps
+$\phi_{j', j}$, and Kummer images $\delta_\ell(P)$ via
+Proposition~\ref{prop:selmer-eff}. Under Hypothesis~\ref{hyp:F}, the search
+terminates at $(t, k_0)$ with $L_t = U_{k_0}$. Putting $k_* = \max\{1, k_0\}$,
+compute $\Sel_{\ell^{k_*}}(A/k)$, $\Sel_{\ell^{2k_*}}(A/k)$, and the finite
+quotient $\Sel_{\ell^{k_*}}(A/k)/\im(\phi_{2k_*, k_*})$ by Smith normal form;
+by~\eqref{eq:sha-quot}, this outputs the exact finite abelian group
+$\Sha(A/k)[\ell^\infty]$.
+
+\medskip
+\noindent\textbf{Part~(b): Exact Mordell--Weil group $A(k)$.}
+Pass to the symmetric embedding $\iota : A \hookrightarrow \PP^M_k$ and compute
+$C_A > 0$ via Proposition~\ref{prop:height-const}. Run
+Proposition~\ref{prop:stabilization} at $\ell = 2$ until termination
+$L_t = U_{k_0}$, obtaining explicit points $Q_1, \dots, Q_s \in A(k)$ whose
+classes generate $A(k)/2A(k)$. Form the finite set
+$R = \{R_1, \dots, R_m\}$ ($m \le 2^s$) of all subset sums
+$\sum_{i \in J} Q_i$ ($J \subseteq \{1, \dots, s\}$), which contains a
+representative of every coset in $A(k)/2A(k)$.
+
+Compute a rational upper bound $M_0 \in \QQ_{>0}$ satisfying
+$M_0 \ge \max_{1 \le j \le m} h(R_j) + \frac{1}{3} C_A$, so
+$\hhat(R_j) \le M_0$ for all $j$ by~\eqref{eq:nt-approx} at $m = 0$. For any
+$P \in A(k)$, write $P = R_j + [2]P'$ with $P' \in A(k)$. By the parallelogram
+law for the quadratic form $\hhat$,
+\[
+  4 \hhat(P') = \hhat([2]P') = \hhat(P - R_j)
+  \le 2 \hhat(P) + 2 \hhat(R_j) \le 2 \hhat(P) + 2 M_0.
+\]
+Hence whenever $\hhat(P) > M_0$, one has $\hhat(P') < \hhat(P)$ strictly. By
+Northcott's finiteness theorem, $\{Q \in A(k) : \hhat(Q) \le M_0\}$ is finite,
+so well-founded descent (formally proved in Lean~4 in
+\texttt{infinite\_descent\_generates}) implies that
+$\{Q \in A(k) : \hhat(Q) \le M_0\}$ generates all of $A(k)$. By~\eqref{eq:nt-approx},
+every $Q \in A(k)$ with $\hhat(Q) \le M_0$ satisfies
+\[
+  h(Q) \le \hhat(Q) + \frac{1}{3} C_A \le B := M_0 + \frac{1}{3} C_A \in \QQ_{>0}.
+\]
+Using fixed integral ideal-class representatives of $\Cl(k)$ and balancing
+archimedean embeddings by the fundamental units of $\OO_k^\times$ (Dirichlet's
+unit theorem, effectively computable via~\cite{Cohen1993}), enumerating all
+points in $\PP^M(k)$ of absolute logarithmic Weil height at most $B$ reduces to
+a finite computable box in integral-basis coordinates; testing the defining
+equations of $A$ produces the finite generating set
+$\mathcal{F} := \{Q \in A(k) : h(Q) \le B\}$ of $A(k)$.
+
+We now extract $A(k)_{\mathrm{tors}}$, $\rk A(k)$, and a $\ZZ$-basis of
+$A(k)/A(k)_{\mathrm{tors}}$ from $\mathcal{F}$ with guaranteed termination:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Torsion subgroup:} Every torsion point $T \in A(k)_{\mathrm{tors}}$
+        has $\hhat(T) = 0 \le M_0$, hence lies in $\mathcal{F}$. Moreover, all
+        multiples of $T$ lie in $\mathcal{F}$, so the order of $T$ is at most
+        $|\mathcal{F}|$. Thus
+        \[
+          A(k)_{\mathrm{tors}} = \bigl\{T \in \mathcal{F} : \exists\, 1 \le d \le |\mathcal{F}|,\; [d]T = O\bigr\}
+        \]
+        is computed directly in finite time.
+  \item \emph{Exact rank:} By the structure theorem for finitely generated
+        abelian groups, $A(k) \cong \ZZ^r \oplus A(k)_{\mathrm{tors}}$, whence
+        $\dim_{\FF_2}(A(k)/2A(k)) = r + \dim_{\FF_2}(A(k)_{\mathrm{tors}}[2])$.
+        Since $L_t = \im(\delta_2) \cong A(k)/2A(k)$ is already known and
+        $A(k)_{\mathrm{tors}}[2]$ is known from~\textup{(1)}, the exact rank is
+        \[
+          r = \dim_{\FF_2}(L_t) - \dim_{\FF_2}\bigl(A(k)_{\mathrm{tors}}[2]\bigr).
+        \]
+        If $r = 0$, halt and output $r = 0$, $A(k)_{\mathrm{tors}}$, and the
+        empty basis.
+  \item \emph{Independent $r$-tuple and $\ZZ$-basis:} If $r \ge 1$, because
+        $\mathcal{F}$ generates $A(k)$, at least one $r$-element subset
+        $\{P_1, \dots, P_r\} \subseteq \mathcal{F}$ is $\ZZ$-independent modulo
+        torsion and therefore has strictly positive height-pairing Gram
+        determinant $\det(\langle P_i, P_j \rangle) > 0$, where
+        $\langle P, Q \rangle := \hhat(P+Q) - \hhat(P) - \hhat(Q)$. Using the
+        effective error bound~\eqref{eq:nt-approx}, enclose the Gram
+        determinant of every $r$-element subset of $\mathcal{F}$ to precision
+        $O(4^{-m})$ for $m = 1, 2, \dots$ until some tuple $(P_1, \dots, P_r)$
+        is certified to have strictly positive Gram determinant.
+
+        The subgroup $\langle P_1, \dots, P_r \rangle \subseteq A(k)$ now has
+        finite index in $A(k)$. Therefore, for each $T \in \mathcal{F}$,
+        enumerating $(m_T, n_{T, 1}, \dots, n_{T, r}) \in \ZZ_{\ge 1} \times \ZZ^r$
+        must terminate with a relation
+        $[m_T] T - \sum_{i=1}^r [n_{T, i}] P_i \in A(k)_{\mathrm{tors}}$
+        (checked via finite lookup in $A(k)_{\mathrm{tors}}$). The vectors
+        $v_T := (n_{T, 1}/m_T, \dots, n_{T, r}/m_T) \in \QQ^r$ for
+        $T \in \mathcal{F}$ generate the lattice
+        $\Lambda \cong A(k)/A(k)_{\mathrm{tors}} \subset \QQ^r$. Clearing the
+        common denominator $D_0 := \operatorname{lcm}_{T \in \mathcal{F}} m_T$
+        and reducing the integer matrix $(D_0 v_T)_{T \in \mathcal{F}}$ to
+        column Hermite normal form via unimodular integer column operations---%
+        applying the exact same integer column operations simultaneously to the
+        points $T \in \mathcal{F}$---produces $r$ points $B_1, \dots, B_r \in A(k)$
+        whose classes form a $\ZZ$-basis of $A(k)/A(k)_{\mathrm{tors}}$.
+\end{enumerate}
+This completes the proof of Theorem~\ref{thm:universal-mw-sha}.
+\end{proof}
+
+% ============================================================================
+\section{Complete $\Sha(E/\QQ)$ in Ranks $0$ and $1$, and the Rank $\ge 2$ Boundary}\label{sec:full-sha}
+% ============================================================================
+
+We now prove Theorem~\ref{thm:full-sha} and Proposition~\ref{prop:boundary}.
+
+\subsection{Effective Rational Interval Enclosures of Low-Rank BSD Invariants}
+
+\begin{lemma}[Certified rational enclosures for $L^{(r)}(E,1)$, $\Omega_E$, and $\Reg(E/\QQ)$]\label{lem:bsd-enclosure}
+Let $E/\QQ$ be an elliptic curve given by a Weierstrass equation. Given any
+prescribed tolerance $\varepsilon \in \QQ_{>0}$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item One can effectively compute a global minimal Weierstrass model of $E$,
+        its conductor $N$, its root number $w_E \in \{+1, -1\}$, and its
+        Tamagawa product $\prod_p c_p$.
+  \item For $r = 0$ (and for $r = 1$ whenever $w_E = -1$, in particular
+        whenever $\ord_{s=1} L(E, s) = 1$), one can effectively compute
+        rational intervals enclosing $L^{(r)}(E, 1)$ and $\Omega_E$ of width at
+        most $\varepsilon$.
+  \item Given a point $P_1 \in E(\QQ)$ of infinite order, one can effectively
+        compute a rational interval enclosing
+        $\Reg(E/\QQ) = \langle P_1, P_1 \rangle = \lim_{m \to \infty} 4^{-m} h_x([2^m]P_1)$
+        of width at most $\varepsilon$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) follows from Tate's algorithm~\cite{Tate1975}, which computes a global
+minimal Weierstrass model $y^2 + a_1 xy + a_3 y = x^3 + a_2 x^2 + a_4 x + a_6$
+with minimal discriminant $\Delta_E$, the conductor $N$, all Tamagawa numbers
+$c_p$, and the bad Euler factors $a_p$ ($p \mid N$). By modularity of elliptic
+curves over $\QQ$~\cite{Wiles1995,BCDT2001}, the $L$-series
+$L(E, s) = \sum_{n \ge 1} a_n n^{-s}$ corresponds to a weight-$2$ newform
+$f(\tau) = \sum_{n \ge 1} a_n q^n$ of level $N$, whose Dirichlet coefficients
+$a_n$ are effectively computable from point counts $\#E(\FF_p)$ and satisfy
+$|a_n| \le d(n)\sqrt{n} \le n^2$. Since $f(-1/(N\tau)) = (-w_E) N \tau^2 f(\tau)$
+and $\tau = i t / \sqrt{N}$ satisfies $\tau^2 = -t^2/N$, the function
+$F(t) := f(it/\sqrt{N})$ satisfies the functional equation
+$F(1/t) = +w_E t^2 F(t)$; thus the root number $w_E \in \{+1, -1\}$ is
+computable either via Dokchitser's local root number formulas or directly by
+evaluating $F(t)$ and $F(1/t)$ as in~\cite[Corollary~16.9]{BSD26}.
+
+For~(b), the functional equation $\Lambda(E, 2 - s) = w_E \Lambda(E, s)$ of the
+completed $L$-function $\Lambda(E, s) = (\sqrt{N}/2\pi)^s \Gamma(s) L(E, s)$
+yields the rapidly convergent exponential-integral formulas
+(see~\cite[\S2.13]{Cremona1997}):
+\begin{align*}
+  L(E, 1) &= (1 + w_E) \sum_{n=1}^\infty \frac{a_n}{n} e^{-2\pi n / \sqrt{N}}, \\
+  L'(E, 1) &= 2 \sum_{n=1}^\infty \frac{a_n}{n} E_1\!\left(\frac{2\pi n}{\sqrt{N}}\right)
+  \qquad (\text{when } w_E = -1),
+\end{align*}
+where $E_1(x) = \int_x^\infty t^{-1} e^{-t}\,dt$. (For completeness, when
+$w_E = +1$, differentiating $\Lambda(E, 2-s) = \Lambda(E, s)$ at $s = 1$ gives
+$\Lambda'(E, 1) = 0$ and hence
+$L'(E, 1) = (\gamma_{\mathrm{Euler}} - \log(\sqrt{N}/(2\pi)))\, L(E, 1)$,
+which is likewise enclosable from $L(E, 1)$.) Put $c := 2\pi / \sqrt{N} > 0$,
+and choose any truncation index $M \ge \lceil \sqrt{N}/(2\pi) \rceil$, so that
+$cn \ge 1$ for every $n \ge M + 1$. Then
+$0 < E_1(cn) \le (cn)^{-1} e^{-cn} \le e^{-cn}$ for all $n \ge M + 1$, and
+since $|a_n|/n \le n$, truncating either series at $n \le M$ leaves a tail
+bounded in absolute value by
+\[
+  2 \sum_{n = M+1}^\infty n\, e^{-cn}
+  = 2\, e^{-c(M+1)} \frac{(M+1)(1 - e^{-c}) + e^{-c}}{(1 - e^{-c})^2},
+\]
+which decays exponentially in $M$ and is explicitly bounded by rational
+interval arithmetic for $\pi$, $\sqrt{N}$, $e^{-cn}$, and $E_1(cn)$: for
+$x > 0$ and any cutoff $T > x$, splitting
+$E_1(x) = \int_x^T t^{-1} e^{-t}\,dt + \int_T^\infty t^{-1} e^{-t}\,dt$ bounds
+the tail by $0 < \int_T^\infty t^{-1} e^{-t}\,dt \le T^{-1} e^{-T}$, while
+monotonicity of $t \mapsto t^{-1} e^{-t}$ on $[x, T]$ encloses the compact
+integral to arbitrary precision via upper and lower Riemann sums. Thus
+$L^{(r)}(E, 1)$ can be enclosed to any prescribed rational width
+$\varepsilon > 0$.
+
+For the real period $\Omega_E = \int_{E(\RR)} |\omega_E|$, write the
+completed-square cubic as
+$f(x) := 4x^3 + b_2 x^2 + 2 b_4 x + b_6 = 4(x - e_1)(x - e_2)(x - e_3)$.
+\begin{itemize}[leftmargin=2em]
+  \item If $\Delta_E > 0$, then $f$ has three real roots $e_1 > e_2 > e_3$
+        (isolable to arbitrary rational precision by bisection) and $E(\RR)$
+        has two connected components, giving
+        \[
+          \Omega_E = 2 \omega_1 = \frac{2\pi}{\AGM\!\bigl(\sqrt{e_1 - e_3},\; \sqrt{e_1 - e_2}\bigr)}.
+        \]
+  \item If $\Delta_E < 0$, then $f$ has one real root $e_1$ and a complex
+        conjugate pair $e_2, \bar e_2$, and $E(\RR)$ has one connected
+        component. Setting $r_0 := \sqrt{f'(e_1)/4} = |e_1 - e_2| > 0$, we have
+        \[
+          \Omega_E = \omega_1 = \frac{2\pi}{\AGM\!\bigl(2\sqrt{r_0},\; \sqrt{2r_0 + 3e_1 + b_2/4}\bigr)}.
+        \]
+\end{itemize}
+Because the arithmetic--geometric mean iteration $(a_{k+1}, b_{k+1}) = (\frac{a_k+b_k}{2}, \sqrt{a_k b_k})$
+is monotone in both arguments and satisfies $b_k \le \AGM(a_0, b_0) \le a_k$
+with quadratic convergence $a_k - b_k \to 0$, directed rational interval
+arithmetic encloses $\Omega_E$ to any prescribed width $\varepsilon > 0$.
+
+For~(c), as in Proposition~\ref{prop:height-const} (or directly from the
+quartic duplication polynomials for the abscissa $x$ on $E$,
+cf.~\cite[Corollary~16.9]{BSD26}), there is an explicit constant $C_E > 0$ such
+that $|h_x([2]P) - 4 h_x(P)| \le C_E$ for all $P \in E(\overline{\QQ}) \setminus E[2]$,
+and hence
+\[
+  \bigl|\Reg(E/\QQ) - 4^{-m} h_x([2^m]P_1)\bigr| \le \frac{C_E}{3 \cdot 4^m}
+  \qquad (m \ge 0).
+\]
+Choosing $m$ so that $2 C_E / (3 \cdot 4^m) < \varepsilon$ and enclosing
+$h_x([2^m]P_1) = \log \max\{|u|, |v|\}$ via rational Taylor bounds for $\log$
+encloses $\Reg(E/\QQ)$ to width at most $\varepsilon$.
+\end{proof}
+
+\subsection{Proofs of Theorem~\ref{thm:full-sha} and Proposition~\ref{prop:boundary}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:full-sha}]
+Given an elliptic curve $E/\QQ$ of rank $r \in \{0, 1\}$, first run
+Theorem~\ref{thm:universal-mw-sha} at $\ell = 2$ (under Hypothesis~\ref{hyp:F})
+to compute the exact rank $r \in \{0, 1\}$, the exact torsion order
+$T := \#E(\QQ)_{\mathrm{tors}}$, and (if $r = 1$) a generator $P_1 \in E(\QQ)$
+of $E(\QQ)/E(\QQ)_{\mathrm{tors}}$. Compute the minimal model, conductor $N$,
+and Tamagawa product $C_{\mathrm{Tam}} := \prod_p c_p$ by
+Lemma~\ref{lem:bsd-enclosure}(a).
+
+Under Hypothesis~\ref{hyp:BSD1}, $\ord_{s=1} L(E, s) = r$ (so $w_E = (-1)^r$,
+giving $w_E = +1$ for $r = 0$ and $w_E = -1$ for $r = 1$), and the exact BSD
+formula~\eqref{eq:bsd-exact} yields the positive integer
+\[
+  N_{\Sha} := \#\Sha(E/\QQ)
+  = \frac{L^{(r)}(E, 1) \cdot T^2}{\Omega_E \cdot \Reg(E/\QQ) \cdot C_{\mathrm{Tam}}} \in \ZZ_{\ge 1}.
+\]
+Because $L^{(r)}(E, 1) > 0$, $\Omega_E > 0$, and $\Reg(E/\QQ) > 0$, running
+Lemma~\ref{lem:bsd-enclosure}(b)--(c) with decreasing tolerances
+$\varepsilon = 2^{-1}, 2^{-2}, \dots$ terminates as soon as the resulting
+certified rational interval $[\alpha, \beta]$ containing the right-hand side
+has width $\beta - \alpha < 1/2$. An interval of width strictly less than $1/2$
+contains at most one integer (formally proved in Lean~4 in
+\texttt{rational\_interval\_unique\_int}), which therefore equals the exact
+integer $N_{\Sha} = \#\Sha(E/\QQ)$.
+
+Finally, factor $N_{\Sha}$ into distinct primes $\ell_1, \dots, \ell_k$. For
+every prime $\ell \nmid N_{\Sha}$, necessarily $\Sha(E/\QQ)[\ell^\infty] = 0$.
+For each $\ell \in \{\ell_1, \dots, \ell_k\}$, run
+Theorem~\ref{thm:universal-mw-sha}(a) to compute the exact finite abelian group
+$\Sha(E/\QQ)[\ell^\infty]$. Assembling
+\[
+  \Sha(E/\QQ) \cong \bigoplus_{\ell \mid N_{\Sha}} \Sha(E/\QQ)[\ell^\infty]
+\]
+(cf.\ the order-matching lemma \texttt{primary\_assembly\_from\_order} in Lean~4)
+outputs the complete finite abelian group $\Sha(E/\QQ)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:boundary}]
+$(\Rightarrow)$ Suppose an algorithm computes the complete finite abelian group
+$\Sha(A/k)$ as a list of invariant factors $d_1 \mid d_2 \mid \dots \mid d_t$
+(with empty list when $\Sha(A/k) = 0$). Then $B(A/k) := d_t$ (or $1$ if the
+list is empty) is a computable upper bound on $\ell_{\max}(A/k)$.
+
+$(\Leftarrow)$ Conversely, suppose an oracle or algorithm supplies a computable
+integer $B = B(A/k) \ge \ell_{\max}(A/k)$. By definition of $\ell_{\max}(A/k)$,
+$\Sha(A/k)[\ell^\infty] = 0$ for every prime $\ell > B$. Running the
+terminating algorithm of Theorem~\ref{thm:universal-mw-sha}(a) (valid under
+Hypothesis~\ref{hyp:F}) for every prime $\ell \le B$ computes
+$\Sha(A/k)[\ell^\infty]$ for each $\ell \le B$, and outputs the direct sum
+$\Sha(A/k) \cong \bigoplus_{\ell \le B} \Sha(A/k)[\ell^\infty]$ as a list of
+invariant factors (cf.\ the finite-support bound equivalence
+\texttt{support\_bound\_equiv} in Lean~4).
+\end{proof}
+
+\begin{remark}[Why rank $r \ge 2$ remains open even under~\cite{Sha26,BSD26}]\label{rem:rank2-open}
+The proof of finiteness of $\Sha(A/k)$ in~\cite[Theorem~1.1]{Sha26} proceeds by
+contradiction from an assumed sequence of elements of unbounded order and
+produces no effective upper bound on $\#\Sha(A/k)$ or $\ell_{\max}(A/k)$.
+Likewise, \cite[Theorem~1.1]{BSD26} establishes $\rk E(\QQ) = \ord_{s=1} L(E, s)$
+without establishing the exact leading-term formula~\eqref{eq:bsd-exact} in
+ranks $r \ge 2$. By Proposition~\ref{prop:boundary}, extending
+Theorem~\ref{thm:full-sha} to rank $r \ge 2$ requires either the exact
+leading-term BSD formula in rank $r \ge 2$ or an effective upper bound on
+$\ell_{\max}(E/\QQ)$ (such as an effective Goldfeld--Szpiro bound).
+\end{remark}
+
+% ============================================================================
+\section{Kummer K3 Surfaces, Zero-Cycles on Curves and Rationally Connected Fibrations, and Higher-Genus Curves}\label{sec:k3}
+% ============================================================================
+
+We now prove Theorem~\ref{thm:k3} and delineate the exact boundary between
+results that follow from Hypothesis~\ref{hyp:F} alone and problems that still
+require Schinzel's Hypothesis~\textup{(H)}.
+
+\subsection{Kummer K3 Surfaces and Generalized Kummer Varieties}
+
+\begin{proof}[Proof of Theorem~\ref{thm:k3}(a)]
+Recall that for an abelian variety $A$ of dimension $g \ge 2$ over a number
+field $k$ (or a $2$-covering $T$ of $A$), the associated Kummer variety
+$X = \Kum(T)$ is the minimal desingularization of $T/\{\pm 1\}$ (for $g = 2$,
+$X$ is a smooth projective K3 surface). We inspect each of the three families
+in turn:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Skorobogatov--Swinnerton-Dyer~\cite{SSD2005}:} For Kummer K3
+        surfaces $X = \Kum(E_1 \times E_2)$ with $E_1[2], E_2[2] \subset E_i(k)$
+        satisfying the explicit $2$-torsion non-degeneracy conditions
+        of~\cite{SSD2005}, the authors prove
+        $X(k) \neq \emptyset \iff X(\AAk_k)^{\Br} \neq \emptyset$ by fibering
+        a twist over $\PP^1_k$ and applying a $2$-descent argument using only
+        Dirichlet's theorem on primes in arithmetic progressions (no Schinzel's
+        Hypothesis~\textup{(H)}). The sole unproved hypothesis in~\cite{SSD2005}
+        is the finiteness of $\Sha$ for quadratic twists of $E_1, E_2$ (and
+        auxiliary elliptic curves over $k$), which is supplied by
+        Hypothesis~\ref{hyp:F}.
+  \item \emph{Harpaz--Skorobogatov~\cite{HarpazSkorobogatov2016}:} For
+        generalized Kummer varieties $X = \Kum(T)$ attached to $2$-coverings of
+        abelian varieties $A/k$ under the large Galois-image hypotheses on
+        $A[2]$ of~\cite{HarpazSkorobogatov2016},
+        the proof uses the Chebotarev density theorem and $2$-Selmer variation
+        in quadratic twist families, again avoiding Schinzel's
+        Hypothesis~\textup{(H)} and depending solely on the finiteness of $\Sha$
+        of quadratic twists of $A$. Hypothesis~\ref{hyp:F} removes this
+        hypothesis completely.
+  \item \emph{Harpaz~\cite{Harpaz2019}:} For Kummer varieties $X = \Kum(A)$
+        (and twists) with all $2$-torsion $k$-rational satisfying the explicit
+        second-descent hypotheses of~\cite{Harpaz2019},
+        Harpaz proves $X(k) \neq \emptyset \iff X(\AAk_k)^{\Br} \neq \emptyset$
+        via second descent and Dirichlet's theorem, conditional solely on
+        finiteness of $\Sha$ for twists of $A$. Hypothesis~\ref{hyp:F} again
+        removes the sole conditional input.
+\end{enumerate}
+
+For the decidability statement, every variety $X$ in these three families is a
+smooth projective geometrically integral variety over $k$ satisfying
+$X(k) \neq \emptyset \iff X(\AAk_k)^{\Br} \neq \emptyset$. (Moreover, for K3
+surfaces and abelian varieties over number fields, Skorobogatov and
+Zarhin~\cite{SkorobogatovZarhin2008} proved unconditionally that
+$\Br(X)/\Br_0(X)$ is finite, although Theorem~\ref{thm:bm-semi} already
+establishes finite-tuple completeness directly from compactness of $X(\AAk_k)$.)
+Applying Theorem~\ref{thm:bm-semi}---crucially enumerating \emph{finite tuples}
+$B = (\mathcal{A}_1, \dots, \mathcal{A}_s)$ of Azumaya algebras, since unlike
+abelian torsors a Kummer surface can require more than one Brauer class
+simultaneously---and dovetailing against rational-point search yields a
+terminating equation-only decision procedure for $X(k) \neq \emptyset$.
+\end{proof}
+
+\subsection{Zero-Cycles of Degree~$1$ on Curves and Rationally Connected Fibrations}
+
+\begin{proof}[Proof of Theorem~\ref{thm:k3}(b)]
+For~(i), let $C$ be a smooth projective geometrically integral curve of
+arbitrary genus $g \ge 0$ over a number field $k$. Under Hypothesis~\ref{hyp:F},
+the Tate--Shafarevich group $\Sha(\Jac(C)/k)$ of its Jacobian is finite. By
+Saito~\cite{Saito1989} (see also Wittenberg~\cite[\S1]{Wittenberg2012}),
+finiteness of $\Sha(\Jac(C)/k)$ implies that the Colliot-Th\'el\`ene--Saito
+complex $(E)$ is exact for $C$ and that the Brauer--Manin obstruction is the
+only obstruction to the existence of a zero-cycle of degree~$1$ on $C$.
+
+For~(ii), let $f : X \to C$ be a dominant morphism from a smooth projective
+geometrically integral variety $X/k$ to a smooth projective curve $C/k$ of
+arbitrary genus, whose geometric generic fiber $X_{\bar\eta}$ is rationally
+connected and whose singular fibers satisfy the splitness/abelianness
+hypotheses of Wittenberg~\cite{Wittenberg2012}. In Wittenberg's fibration
+theorem for zero-cycles over higher-genus curves~\cite{Wittenberg2012} (together
+with Liang's rational-points-to-zero-cycles transfer and weak approximation for
+zero-cycles~\cite{Liang2013}, and Harpaz--Wittenberg~\cite{HarpazWittenberg2016}
+for smooth fibers), the sole unproved global arithmetic hypothesis on the base
+curve $C$ is the finiteness of $\Sha(\Jac(C)/k)$ (which yields~(i) for $C$).
+Hypothesis~\ref{hyp:F} supplies finiteness of $\Sha(\Jac(C)/k)$ for every base
+curve $C/k$, establishing Brauer--Manin exactness (and weak approximation) for
+zero-cycles of degree~$1$ on $X$ whenever the smooth fibers over a Hilbert
+subset satisfy Brauer--Manin exactness for zero-cycles of degree~$1$ (in
+particular, for conic bundles, Severi--Brauer fibrations, quadric bundles, and
+del Pezzo fibrations over curves of arbitrary genus).
+\end{proof}
+
+\subsection{Higher-Genus Curves, Finite Abelian Descent, and the Mordell--Weil Sieve}
+
+\begin{proof}[Proof of Theorem~\ref{thm:k3}(c)]
+Let $C/k$ be a smooth projective geometrically integral curve of genus $g \ge 2$
+with Jacobian $J = \Jac(C)$ and Albanese torsor $T = \Pic^1(C)$ under $J$.
+Recall that Stoll~\cite[Theorem~7.1 and Corollary~7.3]{Stoll2007} proves
+\emph{unconditionally} that inside the modified adelic space
+$C(\AAk_k)_\bullet = \prod_{v \nmid \infty} C(k_v) \times \prod_{v \mid \infty} \pi_0(C(k_v))$,
+one has
+\[
+  C(\AAk_k)_\bullet^{\Br}
+  = C(\AAk_k)_\bullet^{\Br_1(C)}
+  = C(\AAk_k)_\bullet^{\fab}.
+\]
+Furthermore, Stoll~\cite[Corollary~6.2(1)]{Stoll2007} shows that the abelian
+variety $J$ is ``very good''---meaning that the closure $\overline{T(k)}$ of
+$T(k)$ in $T(\AAk_k)_\bullet$ coincides with the finite-abelian-descent locus
+$T(\AAk_k)_\bullet^{\fab} = T(\AAk_k)_\bullet^{\Br}$---if and only if the
+maximal divisible subgroup $\Sha(J/k)^{\mathrm{div}}$ vanishes. Under
+Hypothesis~\ref{hyp:F}, $\Sha(J/k)$ is finite and hence
+$\Sha(J/k)^{\mathrm{div}} = 0$ (equivalently, \cite[Corollary~30.6]{Sha26}
+gives $T(\AAk_k)^{\Br} = \pi^{-1}(\overline{\pi(T(k))})$). Intersecting with
+the image of $C(\AAk_k)_\bullet$ in $T(\AAk_k)_\bullet$ and combining with
+Stoll~\cite[Corollary~7.3]{Stoll2007} yields
+\[
+  C(\AAk_k)_\bullet^{\Br}
+  = C(\AAk_k)_\bullet^{\Br_1(C)}
+  = C(\AAk_k)_\bullet^{\fab}
+  = C(\AAk_k)_\bullet \cap \overline{T(k)}.
+\]
+(Since local Brauer evaluations are constant on archimedean connected
+components, pulling back along $\pi : C(\AAk_k) \to C(\AAk_k)_\bullet$ yields
+the corresponding equality in $C(\AAk_k)$.)
+\end{proof}
+
+\subsection{Scope Boundary: Why General Elliptic K3 Surfaces and Diagonal Quartics Remain Open}\label{sec:k3-fence}
+
+To prevent overclaiming in the wake of~\cite{Sha26}, we record precisely why
+Theorem~\ref{thm:k3} stops at Kummer varieties (for rational points) and at
+curves and rationally connected fibrations (for zero-cycles of degree~$1$):
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Schinzel's Hypothesis~\textup{(H)} for rational points on general
+        elliptic K3 surfaces and diagonal quartics:} The fibration theorems of
+        Colliot-Th\'el\`ene--Skorobogatov--Swinnerton-Dyer~\cite{CTSSD1998},
+        Swinnerton-Dyer~\cite{SwinnertonDyer2000}, and
+        Wittenberg~\cite{Wittenberg2007} (which include diagonal quartic K3
+        surfaces $ax^4 + by^4 + cz^4 + dw^4 = 0$ via their elliptic fibrations)
+        find a rational point on $X \to \PP^1_k$ by specializing the base
+        parameter $t \in \PP^1(k)$ to a value where the bad-reduction
+        polynomials of the elliptic pencil take prime values (simultaneously
+        controlling $2$-Selmer parity across reducible fibers). That
+        specialization requires \emph{Schinzel's Hypothesis~\textup{(H)}} in
+        addition to Hypothesis~\ref{hyp:F}. Finiteness of $\Sha$ alone removes
+        only one of the two unproved hypotheses.
+  \item \emph{Inapplicability of Harpaz--Wittenberg~\cite{HarpazWittenberg2016}
+        to elliptic K3 rational points:} Over $k = \QQ$, Harpaz and
+        Wittenberg~\cite{HarpazWittenberg2016} used the Green--Tao--Ziegler
+        theorem on linear equations in primes to remove Schinzel's
+        Hypothesis~\textup{(H)} for fibrations $X \to \PP^1_\QQ$ whose
+        non-split fibers lie over $\QQ$-rational points \emph{provided} that
+        the smooth fibers over a Hilbert subset satisfy weak approximation with
+        Brauer--Manin obstruction (and vertical Brauer control holds), as for
+        rationally connected fibers. For an elliptic surface $X \to \PP^1_\QQ$,
+        the smooth fibers are genus-$1$ curves, which do \emph{not} satisfy
+        weak approximation with Brauer--Manin obstruction: even under
+        Hypothesis~\ref{hyp:F}, \cite[Corollary~30.6]{Sha26} gives only
+        \emph{modified} adelic approximation in $T(\AAk_\QQ)_\bullet$ (losing
+        archimedean approximation within real connected components) and does
+        not yield the Hilbert-subset weak approximation hypothesis
+        of~\cite{HarpazWittenberg2016}. Controlling the rank and Selmer groups
+        of elliptic fibers over $\PP^1_\QQ$ instead requires Swinnerton-Dyer's
+        $2$-descent variation method, for which Green--Tao--Ziegler does not
+        currently suffice when non-linear discriminant factors appear.
+  \item \emph{Open status of zero-cycles of degree~$1$ on general elliptic K3
+        surfaces and abelian fibrations:} Wittenberg's fibration theorem for
+        zero-cycles~\cite{Wittenberg2012} requires the geometric generic fiber
+        $X_{\bar\eta}$ to be rationally connected (in particular
+        $H^1(X_{\bar\eta}, \OO) = H^2(X_{\bar\eta}, \OO) = 0$ and
+        $\Br(X_\eta)/\Br(k(\eta))$ finite), so that Harari's formal lemma can
+        transfer Brauer--Manin orthogonality from $X$ to specialized smooth
+        fibers $X_P$. For an elliptic surface or abelian fibration,
+        $H^1(X_{\bar\eta}, \OO) \neq 0$ and $\Br(X_\eta)/\Br(k(\eta))$ is
+        \emph{infinite}, so Harari's formal lemma fails; moreover, for abelian
+        varieties of dimension $g \ge 2$, finiteness of $\Sha$ does not imply
+        exactness of the Colliot-Th\'el\`ene--Saito complex $(E)$ for
+        zero-cycles. Consequently, Brauer--Manin exactness for zero-cycles of
+        degree~$1$ on arbitrary elliptic K3 surfaces $X \to \PP^1_k$ remains
+        open under Hypothesis~\ref{hyp:F} alone (outside special families such
+        as Kummer surfaces, where rational-point results transfer to
+        zero-cycles via~\cite{Liang2013}).
+\end{enumerate}
+
+% ============================================================================
+\section{Worked Examples, Verification Suite, and Lean 4 Formalization}\label{sec:examples}
+% ============================================================================
+
+We illustrate Theorems~\ref{thm:torsor-dec}, \ref{thm:universal-mw-sha}, and
+\ref{thm:full-sha} on four classical arithmetic benchmarks, all checked
+deterministically by our pure standard-library Python script
+\texttt{anc/verify\_sha\_decidability.py}, and summarize our core Lean~4.33.1
+formalization \texttt{lean/ShaDecidability.lean}.
+
+\subsection{Selmer's Cubic $3x^3 + 4y^3 + 5z^3 = 0$}
+
+Let $C_{\mathrm{Sel}} \subset \PP^2_\QQ$ be the smooth genus-$1$ plane cubic
+$3x^3 + 4y^3 + 5z^3 = 0$~\cite{Selmer1951}. Its bad-reduction places are
+$S_{\mathrm{bad}} = \{2, 3, 5, \infty\}$; for every prime $p \ge 7$, Hasse's
+bound gives a smooth $\FF_p$-point lifting to $\QQ_p$ by Hensel's lemma.
+Local solubility at $S_{\mathrm{bad}}$ is immediate:
+\begin{itemize}[leftmargin=2em]
+  \item $v = \infty$: $(1 : 1 : -(7/5)^{1/3}) \in C_{\mathrm{Sel}}(\RR)$;
+  \item $v = 2$: setting $(y, z) = (0, 1)$ gives $f(x) = 3x^3 + 5$ with
+        $f(1) = 8 \equiv 0 \pmod 2$ and $f'(1) = 9 \equiv 1 \pmod 2$, lifting
+        by Hensel's lemma to $C_{\mathrm{Sel}}(\QQ_2)$;
+  \item $v = 3$: setting $(x, y) = (0, 1)$ gives $f(z) = 5z^3 + 4$ with
+        $f(4) = 324 \equiv 0 \pmod{27}$ and $v_3(f'(4)) = v_3(240) = 1$, so
+        $v_3(f(4)) = 3 > 2 v_3(f'(4)) = 2$ lifts $z \equiv 4 \pmod{27}$ to
+        $C_{\mathrm{Sel}}(\QQ_3)$;
+  \item $v = 5$: setting $(x, z) = (1, 0)$ gives $f(y) = 4y^3 + 3$ with
+        $f(2) = 35 \equiv 0 \pmod 5$ and $f'(2) = 48 \not\equiv 0 \pmod 5$,
+        lifting to $C_{\mathrm{Sel}}(\QQ_5)$.
+\end{itemize}
+Thus $C_{\mathrm{Sel}}(\AAk_\QQ) \neq \emptyset$. To exhibit an explicit
+obstructing class in $\Br_1(C_{\mathrm{Sel}})[3]$ witnessing
+Theorem~\ref{thm:torsor-dec}, let $K := \QQ(\zeta_3)$ ($\zeta_3^2 + \zeta_3 + 1 = 0$),
+let $L := K(t)$ where $t^3 = 6$, put $\alpha := t^2/3$ (so $\alpha^3 = 4/3$),
+and let $\sigma \in \Gal(L/K)$ satisfy $\sigma(t) = \zeta_3^2 t$ (hence
+$\sigma(\alpha) = \zeta_3 \alpha$). On $(C_{\mathrm{Sel}})_L$, the rational
+function $g := (x + \zeta_3^2 \alpha y)/(x + \alpha y)$ has divisor
+$\operatorname{div}(g) = 3(P_2 - P_0)$ (a multiple of~$3$ everywhere, where
+$P_j = (-\zeta_3^j \alpha : 1 : 0)$ are the flexes on $z = 0$). Setting
+$\pi_3 := 3 + 2t + t^2 \in \OO_L$, one checks
+$N_{L/K}(\pi_3) = 3^3 + 6 \cdot 2^3 + 36 \cdot 1^3 - 18 \cdot 3 \cdot 2 \cdot 1 = 3$.
+Therefore
+\begin{align*}
+  \mathcal{B} &:= \Cor_{L/K}\!\left(\pi_3,\; \frac{x + \zeta_3^2 \alpha y}{x + \alpha y}\right)_{\!\zeta_3}
+  \in \Br_1\bigl((C_{\mathrm{Sel}})_K\bigr)[3], \\
+  \mathcal{A} &:= \Cor_{K/\QQ}(\mathcal{B}) \in \Br_1(C_{\mathrm{Sel}})[3]
+\end{align*}
+is unramified everywhere on $C_{\mathrm{Sel}}$. We compute its local invariant
+sets $I_v(\mathcal{A}) \subseteq \frac{1}{3}\ZZ/\ZZ$ at every place $v$ of $\QQ$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item For $v \notin \{2, 3, 5\}$, both $C_{\mathrm{Sel}}$ and $\pi_3$ have
+        good reduction (and $v = \infty$ has $\Br(\CC) = 0$), so
+        $I_v(\mathcal{A}) = \{0\}$.
+  \item At $v = 2$ (inert in $K$, totally ramified in $L_2 = K_2(t)$ with
+        uniformizer $t$): $\pi_3 = 3 + 2t + t^2 \equiv 1 \pmod{(t)}$ in a local
+        field of residue characteristic~$2 \neq 3$, so $\pi_3 \in (L_2^\times)^3$
+        by Hensel's lemma, giving $I_2(\mathcal{A}) = \{0\}$.
+  \item At $v = 3$ (unique prime $\lambda = 1 - \zeta_3$ of $K$, ramification
+        index $e(L_3/\QQ_3) = 6$, $v_{L_3}(\zeta_3 - 1) = 3$,
+        $v_{L_3}(\alpha) = -2$): any primitive solution
+        $(x, y, z) \in C_{\mathrm{Sel}}(\QQ_3)$ satisfies
+        $4y^3 + 5z^3 \equiv \pm 4 \pm 5 \in \{0, \pm 1\} \pmod 9$, which
+        forces $3 \mid x$ and $3 \nmid yz$ (else $3x^3 \equiv \pm 3 \pmod 9$,
+        contradiction). Hence
+        \[
+          \frac{x + \zeta_3^2 \alpha y}{x + \alpha y}
+          = \zeta_3^2 \left(1 + \frac{(\zeta_3 - 1) x/(\alpha y)}{1 + x/(\alpha y)}\right),
+        \]
+        where $v_{L_3}((\zeta_3 - 1)x/(\alpha y)) = 3 + 2 + 6 v_3(x) \ge 11 > \frac{3}{2} e(L_3/\QQ_3) = 9$.
+        Every $1$-unit of depth $\ge 10$ in $L_3$ is a cube in $L_3^\times$ by
+        Newton/Hensel iteration, so
+        $\mathcal{B}(P_3) = \Cor_{L_3/K_3}(\pi_3, \zeta_3^2)_{\zeta_3} = (3, \zeta_3^2)_{(\lambda)} = 1$
+        by global Hilbert reciprocity over $K$ (since $(3, \zeta_3^2)_w = 1$
+        for all $w \neq (\lambda)$). Thus $I_3(\mathcal{A}) = \{0\}$.
+  \item At $v = 5$ (inert in $K$, $\FF_{(5)} = \FF_{25}$, $t^3 = 6 \equiv 1 \pmod 5$):
+        $L$ splits completely at $(5)$ into $K_5^3$ with
+        $t \mapsto (t_0, \zeta_3^2 t_0, \zeta_3 t_0)$ ($t_0 \equiv 1 \pmod 5$)
+        and $\alpha \mapsto (\alpha_0, \zeta_3 \alpha_0, \zeta_3^2 \alpha_0)$
+        ($\alpha_0 \equiv 2 \pmod 5$). Every primitive $(x, y, z) \in C_{\mathrm{Sel}}(\QQ_5)$
+        satisfies $v_5(x + \alpha_0 y) \equiv 1 \pmod 3$, while
+        $x + \zeta_3 \alpha_0 y$ and $x + \zeta_3^2 \alpha_0 y$ are units in
+        $\OO_{K_5}^\times$. Writing $\pi_{3, 0} \equiv 1 \pmod 5$ and
+        $\pi_{3, 1} \equiv 1 - \zeta_3 \pmod 5$, the tame cubic Hilbert symbol
+        in $K_5$ evaluates to
+        \begin{align*}
+          \mathcal{B}(P_5) &= \left(\frac{\pi_{3, 1}}{\pi_{3, 0}},\; 5\right)_{\!\zeta_3}
+          = \bigl((1 - \zeta_3)^{-1}\bigr)^{(25-1)/3} \\
+          &= \zeta_3^{-1} = \zeta_3^2 \neq 1 \quad \text{in } \FF_{25}^\times.
+        \end{align*}
+        Since $\inv_5 \circ \Cor_{K_{(5)}/\QQ_5} = \inv_{(5)}$, we obtain
+        $I_5(\mathcal{A}) = \{2/3\} \subset \frac{1}{3}\ZZ/\ZZ$.
+\end{enumerate}
+Summing over $S(\mathcal{A}) = \{2, 3, 5, \infty\}$ gives
+$\sum_{v \in S(\mathcal{A})} I_v(\mathcal{A}) = \{2/3\} \not\ni 0$, certifying
+$C_{\mathrm{Sel}}(\AAk_\QQ)^{\mathcal{A}} = \emptyset$ and hence
+$C_{\mathrm{Sel}}(\QQ) = \emptyset$.
+
+\subsection{The Lind--Reichardt Curve $2y^2 = x^4 - 17$}
+
+Let $C_{\mathrm{LR}}$ be the smooth projective genus-$1$ curve over $\QQ$ with
+affine model $2y^2 = x^4 - 17$~\cite{Lind1940,Reichardt1942}. Its bad places
+are $\{2, 17, \infty\}$: at $v = \infty$, $x = 3$ gives $y = \sqrt{32} \in \RR$;
+at $v = 2$, $x = 11$ gives $11^4 - 17 = 14624 = 2 \cdot 4^2 \cdot 457$ with
+$457 \equiv 1 \pmod 8$ a square in $\ZZ_2^\times$; at $v = 17$, $(x, y) = (1, 3)$
+satisfies $2 \cdot 3^2 \equiv 1^4 - 17 \pmod{17}$ with $4y = 12 \not\equiv 0 \pmod{17}$,
+lifting to $\QQ_{17}$; and all good primes $p \notin \{2, 17\}$ are soluble by
+Hasse's bound. Thus $C_{\mathrm{LR}}(\AAk_\QQ) \neq \emptyset$.
+
+For the obstructing Azumaya algebra of degree~$2$, consider the quaternion
+algebra $\mathcal{A} = (17, y) \in \Br(\QQ(C_{\mathrm{LR}}))[2]$ with
+generators $i^2 = 17$, $j^2 = y$, $ij = -ji$. Remarkably, on the entire affine
+chart $U_1 = \{2y^2 = x^4 - 17\}$ (including the locus $y = 0$!), the
+$\OO_{C_{\mathrm{LR}}}(U_1)$-module with basis
+$e_0 = 1$, $e_1 = i$, $e_2 = j$, $e_3 = (i + x^2)j/y$ is closed under
+multiplication with polynomial structure constants:
+\begin{align*}
+  e_1^2 &= 17, & e_1 e_2 &= -x^2 e_2 + y e_3, & e_1 e_3 &= -2y e_2 + x^2 e_3, \\
+  e_2^2 &= y, & e_2 e_3 &= x^2 - e_1, & e_3 e_2 &= x^2 + e_1, \qquad e_3^2 = 2y,
+\end{align*}
+and anti-commutation $e_2 e_1 = -e_1 e_2$, $e_3 e_1 = -e_1 e_3$. Its reduced
+trace Gram matrix $\bigl(\Trd(e_a e_b)\bigr)$ is block-diagonal with
+determinant $(2 \cdot 34)(8y^2 - 4x^4) = 68 \cdot (-68) = -68^2$, a nonzero
+constant (a unit over $\ZZ[1/34]$!), so $\mathcal{A}$ is a globally free
+Azumaya algebra on $U_1$; at infinity ($x = \infty$), $y/x^2$ is a unit and
+$(17, y) = (17, y/x^2)$ glues cleanly to an Azumaya algebra on all of
+$C_{\mathrm{LR}}$ with $S(\mathcal{A}) = \{2, 17, \infty\}$.
+
+At $v = \infty$ ($17 > 0$) and $v = 2$ ($17 \equiv 1 \pmod 8$), $17$ is a square
+in $\QQ_v^\times$, so $I_\infty(\mathcal{A}) = I_2(\mathcal{A}) = \{0\}$. At
+$v = 17$, any $(x, y) \in C_{\mathrm{LR}}(\QQ_{17})$ satisfies
+$v_{17}(x) \le 0$, $v_{17}(y) = 2 v_{17}(x)$ (even), and
+$2(y/x^2)^2 \equiv 1 \pmod{17}$; since $6^2 \equiv 2 \pmod{17}$, we get
+$6(y/x^2) \equiv \pm 1 \pmod{17}$ and hence Legendre symbol
+$\bigl(\frac{y/x^2}{17}\bigr) = \bigl(\frac{6}{17}\bigr) = -1$. Thus
+$I_{17}(\mathcal{A}) = \{1/2\} \subset \frac{1}{2}\ZZ/\ZZ$, giving
+$\sum_{v \in \{2, 17, \infty\}} I_v(\mathcal{A}) = \{1/2\} \not\ni 0$ and
+certifying $C_{\mathrm{LR}}(\QQ) = \emptyset$.
+
+\subsection{Complete $\Sha(E/\QQ)$ for Cremona \texttt{571a1} and \texttt{681b1}}
+
+We illustrate Theorem~\ref{thm:full-sha} and Lemma~\ref{lem:bsd-enclosure} on
+two rank-$0$ elliptic curves over $\QQ$ with nontrivial $\Sha$~\cite{Cremona1997},
+certifying every invariant by directed exact rational interval arithmetic in
+\texttt{anc/verify\_sha\_decidability.py}:
+\begin{itemize}[leftmargin=2em]
+  \item \texttt{571a1}: $y^2 + y = x^3 - x^2 - 929 x - 10595$. Here
+        $\Delta_E = -571 < 0$ is prime, so $N = 571$, $c_{571} = 1$ (split
+        multiplicative $I_1$), and $\#E(\FF_2) = 3$, $\#E(\FF_3) = 2$ certify
+        $\#E(\QQ)_{\mathrm{tors}} = 1$. Directed AGM and exponential-series
+        interval enclosures (truncating at $M = 120$) certify
+        $\Omega_E \approx 0.4323412563$, $L(E, 1) \approx 1.7293650251$, and
+        $L(E, 1)/\Omega_E \in [4 - 10^{-10}, 4 + 10^{-10}]$ (width
+        $7.58 \times 10^{-11} < 1/2$), pinpointing $N_{\Sha} = 4$. Since the
+        Cassels--Tate pairing on $E/\QQ$ is alternating and nondegenerate,
+        $\Sha(\texttt{571a1}/\QQ) \cong (\ZZ/2\ZZ)^2$.
+  \item \texttt{681b1}: $y^2 + xy = x^3 + x^2 - 1154 x - 15345$. Here
+        $\Delta_E = 3^{10} \cdot 227^2 > 0$ (two real components),
+        $N = 681 = 3 \cdot 227$, $c_3 = 2$ ($I_{10}$ non-split), $c_{227} = 2$
+        ($I_2$ split), so $\prod_p c_p = 4$. The $2$-torsion cubic factors
+        rationally as $4x^3 + 5x^2 - 4616x - 61380 = (x + 22)(x + 18)(4x - 155)$,
+        and $\#E(\FF_5) = 4$ certifies
+        $E(\QQ)_{\mathrm{tors}} = E[2](\QQ) \cong (\ZZ/2\ZZ)^2$ of order~$4$.
+        Directed rational interval enclosures (truncating at $M = 140$) certify
+        $\Omega_E \approx 0.8199178694$, $L(E, 1) \approx 1.8448152061$, and
+        $4 L(E, 1)/\Omega_E \in [9 - 10^{-10}, 9 + 10^{-10}]$ (width
+        $2.39 \times 10^{-11} < 1/2$), pinpointing $N_{\Sha} = 9$ and hence
+        $\Sha(\texttt{681b1}/\QQ) \cong (\ZZ/3\ZZ)^2$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Certified exact rational interval verification of BSD invariants for
+\texttt{571a1} and \texttt{681b1}.}\label{tab:bsd-examples}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Curve & $N$ & $\Delta_E$ & $\#E_{\mathrm{tors}}$ & $\prod c_p$ & $\Omega_E$ & $L(E, 1)$ & Width & $\#\Sha$ & $\Sha(E/\QQ)$ \\
+\midrule
+\texttt{571a1} & $571$ & $-571$ & $1$ & $1$ & $0.432341$ & $1.729365$ & $7.58\!\times\!10^{-11}$ & $4$ & $(\ZZ/2\ZZ)^2$ \\
+\texttt{681b1} & $681$ & $3^{10}\!\cdot\!227^2$ & $4$ & $4$ & $0.819918$ & $1.844815$ & $2.39\!\times\!10^{-11}$ & $9$ & $(\ZZ/3\ZZ)^2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Python Verification Suite and Core Lean~4.33.1 Formalization}
+
+Two self-contained companion artifacts accompany this manuscript:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Pure standard-library Python verification
+        (\texttt{anc/verify\_sha\_decidability.py}, 1,025 total checks, 0
+        failures):} Uses only Python's standard library (\texttt{fractions},
+        \texttt{math}). Suite~1 (90 checks) verifies local solubility of
+        Selmer's cubic at $v \in \{2, 3, 5, \infty\}$ and all primes
+        $7 \le p \le 100$, exhaustive mod-$9$ verification of $3 \mid x$,
+        exact $\FF_{25}$ cubic Hilbert symbol evaluation, and Minkowski-sum
+        emptiness. Suite~2 (96 checks) verifies local solubility of the
+        Lind--Reichardt curve, associativity and nonzero $16 \times 16$ Azumaya
+        determinant of the globally free affine presentation over $\FF_p$
+        (explicitly including the $y = 0$ points $(5, 0)$ and $(14, 0) \bmod 19$),
+        exhaustive mod-$17$ Legendre checks, and Minkowski-sum emptiness.
+        Suite~3 (828 configurations across $r \in \{0, 1, 2, 3\}$,
+        $\ell \in \{2, 3, 5, 7\}$, diverse torsion and $\Sha[\ell^\infty]$
+        shapes, including both split and genuinely non-split functorial Kummer
+        towers) verifies monotonicity, the exact stabilization equivalence of
+        Proposition~\ref{prop:stabilization}(b), exact rank recovery, and exact
+        invariant-factor extraction via Smith normal form~\eqref{eq:sha-quot}.
+        Suite~4 (11 checks) performs the directed rational interval enclosures
+        summarized in Table~\ref{tab:bsd-examples}.
+  \item \emph{Core Lean~4.33.1 formalization
+        (\texttt{lean/ShaDecidability.lean}):} Zero external imports, zero
+        \texttt{sorry}, zero \texttt{native\_decide}, zero compiler warnings,
+        audited via \texttt{\#print axioms} to depend only on the standard Lean
+        axioms \texttt{[propext, Classical.choice, Quot.sound]}. Its 17 audited
+        theorems formally verify:
+        \begin{itemize}[leftmargin=1.5em]\sloppy
+          \item two-sided dovetailing soundness, completeness, step bounds, and
+                minimal witness extraction ({\small\texttt{dovetailBounded\_\allowbreak sound}},
+                {\small\texttt{dovetailBounded\_\allowbreak complete}},
+                {\small\texttt{two\_\allowbreak sided\_\allowbreak dovetailing}});
+          \item Minkowski-sum Brauer--Manin emptiness and global non-existence
+                certificates for single and product abelian groups
+                ({\small\texttt{minkowski\_\allowbreak iff\_\allowbreak exists\_\allowbreak tuple}},
+                {\small\texttt{bm\_\allowbreak emptiness\_\allowbreak of\_\allowbreak zero\_\allowbreak not\_\allowbreak mem}},
+                {\small\texttt{bm\_\allowbreak no\_\allowbreak global\_\allowbreak point}});
+          \item the complete finite-descent stabilization, two-sided stopping,
+                termination, and exact $\Sha[\ell^\infty]$ quotient extraction
+                theorems of Proposition~\ref{prop:stabilization}
+                ({\small\texttt{cor30\_\allowbreak 1\_\allowbreak image\_\allowbreak preimage}},
+                {\small\texttt{cor30\_\allowbreak 1\_\allowbreak stabilization\_\allowbreak iff}},
+                {\small\texttt{cor30\_\allowbreak 1\_\allowbreak two\_\allowbreak sided\_\allowbreak stopping}},
+                {\small\texttt{cor30\_\allowbreak 1\_\allowbreak termination}},
+                {\small\texttt{exact\_\allowbreak sha\_\allowbreak extraction}});
+          \item exact rational interval uniqueness for width $< 1/2$, the
+                order-matching lemma for primary components, and the
+                finite-support bound equivalence backing Proposition~\ref{prop:boundary}
+                ({\small\texttt{rational\_\allowbreak interval\_\allowbreak unique\_\allowbreak int}},
+                {\small\texttt{primary\_\allowbreak assembly\_\allowbreak from\_\allowbreak order}},
+                {\small\texttt{support\_\allowbreak bound\_\allowbreak equiv}});
+          \item the parallelogram strict descent inequality, naive-vs-canonical
+                height transfer, and well-founded infinite-descent generation
+                of $A(k)$ ({\small\texttt{parallelogram\_\allowbreak strict\_\allowbreak descent}},
+                {\small\texttt{naive\_\allowbreak height\_\allowbreak bound\_\allowbreak transfer}},
+                {\small\texttt{infinite\_\allowbreak descent\_\allowbreak generates}}).
+        \end{itemize}
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{AxKochen1965}
+J.~Ax and S.~Kochen,
+\emph{Diophantine problems over local fields. II. A complete set of axioms for $p$-adic number theory},
+Amer.\ J.\ Math.\ \textbf{87} (1965), 631--648.
+
+\bibitem{BCDT2001}
+C.~Breuil, B.~Conrad, F.~Diamond, and R.~Taylor,
+\emph{On the modularity of elliptic curves over $\QQ$: wild $3$-adic exercises},
+J.\ Amer.\ Math.\ Soc.\ \textbf{14} (2001), no.~4, 843--939.
+
+\bibitem{CafureMatera2006}
+A.~Cafure and G.~Matera,
+\emph{Improved explicit estimates on the number of solutions of equations over a finite field},
+Finite Fields Appl.\ \textbf{12} (2006), no.~2, 155--185.
+
+\bibitem{Cohen1993}
+H.~Cohen,
+\emph{A Course in Computational Algebraic Number Theory},
+Graduate Texts in Mathematics, vol.~138, Springer, Berlin, 1993.
+
+\bibitem{CTSSD1998}
+J.-L.~Colliot-Th\'el\`ene, A.~N.~Skorobogatov, and P.~Swinnerton-Dyer,
+\emph{Rational points and zero-cycles on fibred varieties: Schinzel's hypothesis and Salberger's device},
+J.\ Reine Angew.\ Math.\ \textbf{495} (1998), 1--28.
+
+\bibitem{Cremona1997}
+J.~E.~Cremona,
+\emph{Algorithms for Modular Elliptic Curves},
+2nd ed., Cambridge University Press, Cambridge, 1997.
+
+\bibitem{deJong2003}
+A.~J.~de~Jong,
+\emph{A result of Gabber},
+Preprint, 2003, \url{https://www.math.columbia.edu/~dejong/papers/2-gabber.pdf}.
+
+\bibitem{GhorpadeLachaud2002}
+S.~R.~Ghorpade and G.~Lachaud,
+\emph{\'Etale cohomology, Lefschetz theorems and number of points of singular varieties over finite fields},
+Mosc.\ Math.\ J.\ \textbf{2} (2002), no.~3, 589--631.
+
+\bibitem{Harpaz2019}
+Y.~Harpaz,
+\emph{Second descent and rational points on Kummer varieties},
+Proc.\ Lond.\ Math.\ Soc.\ (3) \textbf{118} (2019), no.~3, 606--648.
+
+\bibitem{HarpazSkorobogatov2016}
+Y.~Harpaz and A.~N.~Skorobogatov,
+\emph{Hasse principle for Kummer varieties},
+Algebra Number Theory \textbf{10} (2016), no.~4, 813--841.
+
+\bibitem{HarpazWittenberg2016}
+Y.~Harpaz and O.~Wittenberg,
+\emph{On the fibration method for zero-cycles and rational points},
+Ann.\ of Math.\ (2) \textbf{183} (2016), no.~1, 229--295.
+
+\bibitem{HindrySilverman2000}
+M.~Hindry and J.~H.~Silverman,
+\emph{Diophantine Geometry: An Introduction},
+Graduate Texts in Mathematics, vol.~201, Springer, New York, 2000.
+
+\bibitem{KreschTschinkel2008}
+A.~Kresch and Y.~Tschinkel,
+\emph{Effectivity of Brauer--Manin obstructions},
+Adv.\ Math.\ \textbf{218} (2008), no.~1, 1--27.
+
+\bibitem{Liang2013}
+Y.~Liang,
+\emph{Arithmetic of $0$-cycles on varieties defined over number fields},
+Ann.\ Sci.\ \'Ec.\ Norm.\ Sup\'er.\ (4) \textbf{46} (2013), no.~1, 35--56.
+
+\bibitem{Lind1940}
+C.-E.~Lind,
+\emph{Untersuchungen \"uber die rationalen Punkte der ebenen kubischen Kurven vom Geschlecht Eins},
+Ph.D.\ thesis, University of Uppsala, 1940.
+
+\bibitem{Macintyre1976}
+A.~Macintyre,
+\emph{On definable subsets of $p$-adic fields},
+J.\ Symbolic Logic \textbf{41} (1976), no.~3, 605--610.
+
+\bibitem{Manin1971}
+Yu.~I.~Manin,
+\emph{Le groupe de Brauer--Grothendieck en g\'eom\'etrie diophantienne},
+in \emph{Actes du Congr\`es International des Math\'ematiciens} (Nice, 1970),
+Tome~1, Gauthier-Villars, Paris, 1971, pp.~401--411.
+
+\bibitem{Milne1980}
+J.~S.~Milne,
+\emph{\'Etale Cohomology},
+Princeton Mathematical Series, vol.~33, Princeton University Press, Princeton, NJ, 1980.
+
+\bibitem{Mumford1974}
+D.~Mumford,
+\emph{Abelian Varieties},
+2nd ed., Tata Institute of Fundamental Research Studies in Mathematics, vol.~5,
+Oxford University Press, London, 1974.
+
+\bibitem{LowBSD}
+OpenAI,
+\emph{Exact Birch--Swinnerton-Dyer Formula from Low Selmer Corank},
+Preprint, October~7, 2026, \url{https://github.com/openai/math}.
+
+\bibitem{Sha26}
+OpenAI,
+\emph{Finiteness of Tate--Shafarevich groups of abelian varieties over number fields},
+Preprint, December~19, 2026, \url{https://github.com/openai/math}.
+
+\bibitem{BSD26}
+OpenAI,
+\emph{On the Birch and Swinnerton-Dyer Conjecture for elliptic curves over $\QQ$},
+Preprint, December~19, 2026, \url{https://github.com/openai/math}.
+
+\bibitem{Poonen2006}
+B.~Poonen,
+\emph{Heuristics for the Brauer--Manin obstruction for curves},
+Experiment.\ Math.\ \textbf{15} (2006), no.~4, 415--420.
+
+\bibitem{Poonen2008}
+B.~Poonen,
+\emph{Undecidability in number theory},
+Notices Amer.\ Math.\ Soc.\ \textbf{55} (2008), no.~3, 344--350.
+
+\bibitem{Reichardt1942}
+H.~Reichardt,
+\emph{Einige im Kleinen \"uberall l\"osbare, im Gro\ss en unl\"osbare diophantische Gleichungen},
+J.\ Reine Angew.\ Math.\ \textbf{184} (1942), 12--18.
+
+\bibitem{Saito1989}
+S.~Saito,
+\emph{Some observations on motivic cohomology of arithmetic schemes},
+Invent.\ Math.\ \textbf{98} (1989), no.~2, 371--404.
+
+\bibitem{Selmer1951}
+E.~S.~Selmer,
+\emph{The Diophantine equation $ax^3 + by^3 + cz^3 = 0$},
+Acta Math.\ \textbf{85} (1951), 203--362.
+
+\bibitem{Serre1979}
+J.-P.~Serre,
+\emph{Local Fields},
+Graduate Texts in Mathematics, vol.~67, Springer, New York, 1979.
+
+\bibitem{SSD2005}
+A.~N.~Skorobogatov and P.~Swinnerton-Dyer,
+\emph{$2$-descent on elliptic curves and rational points on certain Kummer surfaces},
+Adv.\ Math.\ \textbf{198} (2005), no.~2, 448--483.
+
+\bibitem{SkorobogatovZarhin2008}
+A.~N.~Skorobogatov and Yu.~G.~Zarhin,
+\emph{A finiteness theorem for the Brauer group of abelian varieties and K3 surfaces},
+J.\ Algebraic Geom.\ \textbf{17} (2008), no.~3, 481--502.
+
+\bibitem{Stacks}
+The Stacks Project Authors,
+\emph{The Stacks Project}, \url{https://stacks.math.columbia.edu}.
+
+\bibitem{Stoll2007}
+M.~Stoll,
+\emph{Finite descent obstructions and rational points on curves},
+Algebra Number Theory \textbf{1} (2007), no.~4, 349--391.
+
+\bibitem{SwinnertonDyer2000}
+P.~Swinnerton-Dyer,
+\emph{Arithmetic of diagonal quartic surfaces. II},
+Proc.\ Lond.\ Math.\ Soc.\ (3) \textbf{80} (2000), no.~3, 513--534.
+
+\bibitem{Tarski1951}
+A.~Tarski,
+\emph{A Decision Method for Elementary Algebra and Geometry},
+2nd ed., University of California Press, Berkeley, CA, 1951.
+
+\bibitem{Tate1975}
+J.~Tate,
+\emph{Algorithm for determining the type of a singular fiber in an elliptic pencil},
+in \emph{Modular Functions of One Variable, IV},
+Lecture Notes in Mathematics, vol.~476, Springer, Berlin, 1975, pp.~33--52.
+
+\bibitem{Wiles1995}
+A.~Wiles,
+\emph{Modular elliptic curves and Fermat's last theorem},
+Ann.\ of Math.\ (2) \textbf{141} (1995), no.~3, 443--551.
+
+\bibitem{Wittenberg2007}
+O.~Wittenberg,
+\emph{Intersections de deux quadriques et pinceaux de courbes de genre~$1$},
+Lecture Notes in Mathematics, vol.~1901, Springer, Berlin, 2007.
+
+\bibitem{Wittenberg2012}
+O.~Wittenberg,
+\emph{Z\'ero-cycles sur les fibrations au-dessus d'une courbe de genre quelconque},
+Duke Math.\ J.\ \textbf{161} (2012), no.~11, 2113--2166.
+
+\end{thebibliography}
+
+\end{document}
